@@ -85,7 +85,9 @@ async_engine_args: dict[str, Any] = {
         "server_settings": {
             "timezone": "UTC",
         },
-        "ssl": settings.POSTGRES_SSLMODE != "disable",
+        # asyncpg accepts libpq sslmode strings; passing a bool would turn
+        # "prefer" into "require" and break non-SSL local databases.
+        "ssl": settings.POSTGRES_SSLMODE,
     },
 }
 
