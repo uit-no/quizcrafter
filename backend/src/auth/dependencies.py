@@ -4,10 +4,9 @@ Authentication dependencies for FastAPI.
 
 from typing import Annotated
 
+import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from jose import jwt
-from jose.exceptions import JWTError
 from pydantic import ValidationError
 
 from src.config import get_logger, settings
@@ -62,7 +61,7 @@ def get_current_user(
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=["HS256"])
         token_data = TokenPayload(**payload)
-    except (JWTError, ValidationError):
+    except (jwt.InvalidTokenError, ValidationError):
         logger.warning("invalid_jwt_token", error="Token validation failed")
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
