@@ -20,12 +20,16 @@ ENV UV_COMPILE_BYTECODE=1
 # Ref: https://docs.astral.sh/uv/guides/integration/docker/#caching
 ENV UV_LINK_MODE=copy
 
+# Dev dependencies (pytest, coverage, mypy, ruff, ...) are only installed when
+# INSTALL_DEV=true, which docker-compose.override.yml sets for local development.
+ARG INSTALL_DEV=false
+
 # Install dependencies
 # Ref: https://docs.astral.sh/uv/guides/integration/docker/#intermediate-layers
 RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=uv.lock,target=uv.lock \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
-    uv sync --frozen --no-install-project
+    uv sync --frozen --no-install-project $([ "$INSTALL_DEV" = "true" ] || echo --no-dev)
 
 ENV PYTHONPATH=/app
 
@@ -39,7 +43,7 @@ COPY ./alembic /app/alembic
 # Sync the project
 # Ref: https://docs.astral.sh/uv/guides/integration/docker/#intermediate-layers
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync
+    uv sync --frozen $([ "$INSTALL_DEV" = "true" ] || echo --no-dev)
 
 # Create non-root user and transfer ownership (Azure security best practice)
 RUN useradd --create-home --shell /bin/bash appuser \
