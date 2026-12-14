@@ -132,6 +132,14 @@ export type InviteInfoResponse = {
 }
 
 /**
+ * Which LLM provider question generation uses.
+ */
+export type LLMStatus = {
+  provider: string
+  mock_fallback_active: boolean
+}
+
+/**
  * Response schema for manual module creation.
  */
 export type ManualModuleResponse = {
@@ -770,3 +778,9 @@ export type UsersUpdateUserMeData = {
 export type UsersUpdateUserMeResponse = UserPublic
 
 export type UtilsHealthCheckResponse = boolean
+
+export type UtilsHealthCheckReadyResponse = {
+  [key: string]: string
+}
+
+export type UtilsLlmStatusResponse = LLMStatus

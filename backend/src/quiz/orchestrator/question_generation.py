@@ -75,7 +75,10 @@ async def _execute_generation_workflow(
         )
 
         # Generate questions using module-based service with batch tracking
-        provider_name = "openai"  # Use default provider
+        # OpenAI by default; mock provider when the local dev fallback is active
+        from src.question.providers import get_llm_provider_registry
+
+        provider_name = get_llm_provider_registry().resolve_generation_provider().value
         (
             batch_results,
             batch_status,

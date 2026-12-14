@@ -18,6 +18,7 @@ import {
   QuizService,
   type QuizTone,
 } from "@/client"
+import { LlmFallbackNotice } from "@/components/Common"
 import { CourseSelectionStep } from "@/components/QuizCreation/CourseSelectionStep"
 import { ModuleQuestionSelectionStep } from "@/components/QuizCreation/ModuleQuestionSelectionStep"
 import { ModuleSelectionStep } from "@/components/QuizCreation/ModuleSelectionStep"
@@ -339,6 +340,8 @@ function CreateQuiz() {
             })}
           </Text>
         </Box>
+
+        <LlmFallbackNotice />
 
         {/* Progress Bar */}
         <Progress.Root

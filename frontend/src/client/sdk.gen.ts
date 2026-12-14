@@ -69,7 +69,9 @@ import type {
   UsersReadUserMeResponse,
   UsersUpdateUserMeData,
   UsersUpdateUserMeResponse,
+  UtilsHealthCheckReadyResponse,
   UtilsHealthCheckResponse,
+  UtilsLlmStatusResponse,
 } from "./types.gen"
 
 export class AuthService {
@@ -1697,6 +1699,41 @@ export class UtilsService {
     return __request(OpenAPI, {
       method: "GET",
       url: "/utils/health-check/",
+    })
+  }
+
+  /**
+   * Health Check Ready
+   * Readiness check that verifies database connectivity.
+   *
+   * Returns 200 with db=ok if the database is reachable.
+   * Returns 503 if the database is unreachable.
+   * Use this for deployment verification and deep monitoring checks.
+   * The shallow /utils/health-check/ remains the Azure App Service health check path.
+   * @returns string Successful Response
+   * @throws ApiError
+   */
+  public static healthCheckReady(): CancelablePromise<UtilsHealthCheckReadyResponse> {
+    return __request(OpenAPI, {
+      method: "GET",
+      url: "/utils/health-check/ready",
+    })
+  }
+
+  /**
+   * Llm Status
+   * Report the LLM provider used for question generation.
+   *
+   * mock_fallback_active is True only in the local environment when Azure
+   * OpenAI is not configured, so questions come from the mock provider.
+   * The frontend shows a development warning card when it is True.
+   * @returns LLMStatus Successful Response
+   * @throws ApiError
+   */
+  public static llmStatus(): CancelablePromise<UtilsLlmStatusResponse> {
+    return __request(OpenAPI, {
+      method: "GET",
+      url: "/utils/llm-status",
     })
   }
 }

@@ -9,7 +9,11 @@ import {
 import { Link as RouterLink, createFileRoute } from "@tanstack/react-router"
 import { useTranslation } from "react-i18next"
 
-import { ErrorState, SessionExpiredState } from "@/components/Common"
+import {
+  ErrorState,
+  LlmFallbackNotice,
+  SessionExpiredState,
+} from "@/components/Common"
 import { OnboardingModal } from "@/components/Onboarding/OnboardingModal"
 import {
   HelpPanel,
@@ -75,6 +79,7 @@ function Dashboard() {
               </RouterLink>
             </Button>
           </HStack>
+          <LlmFallbackNotice />
           {/* Dashboard Panels */}
           <SimpleGrid
             columns={{ base: 1, md: 2, lg: 3 }}
