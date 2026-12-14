@@ -3,7 +3,8 @@ app.egg-info
 *.pyc
 .mypy_cache
 .coverage
-htmlcov
+htmlcov/*
+!htmlcov/.gitkeep
 .cache
 .venv
 .ruff_cache
