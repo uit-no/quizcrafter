@@ -67,3 +67,37 @@ CANVAS_UI_SELECTORS = [
 
 # HTML elements to remove completely
 HTML_ELEMENTS_TO_REMOVE = ["script", "style", "nav", "header", "footer"]
+
+# Block-level elements whose text must not run into neighbouring text
+# (e.g. "<h1>Title</h1><p>Body</p>" -> "Title Body", not "TitleBody")
+HTML_BLOCK_ELEMENTS = [
+    "address",
+    "article",
+    "aside",
+    "blockquote",
+    "caption",
+    "dd",
+    "div",
+    "dl",
+    "dt",
+    "figcaption",
+    "figure",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+    "hr",
+    "li",
+    "main",
+    "ol",
+    "p",
+    "pre",
+    "section",
+    "table",
+    "td",
+    "th",
+    "tr",
+    "ul",
+]

@@ -1,6 +1,6 @@
 """Tests for content extraction utilities."""
 
-from src.content_extraction.utils import extract_pdf_text
+from src.content_extraction.utils import clean_html_content, extract_pdf_text
 
 
 def _build_pdf(pages: list[str]) -> bytes:
@@ -15,7 +15,7 @@ def _build_pdf(pages: list[str]) -> bytes:
         ).encode(),
     ]
     for i, text in enumerate(pages):
-        page_id, content_id = 3 + 2 * i, 4 + 2 * i
+        content_id = 4 + 2 * i
         stream = f"BT /F1 12 Tf 72 720 Td ({text}) Tj ET".encode()
         objects.append(
             (
@@ -25,9 +25,7 @@ def _build_pdf(pages: list[str]) -> bytes:
             ).encode()
         )
         objects.append(
-            f"<< /Length {len(stream)} >>\nstream\n".encode()
-            + stream
-            + b"\nendstream"
+            f"<< /Length {len(stream)} >>\nstream\n".encode() + stream + b"\nendstream"
         )
     assert len(objects) + 1 == font_id
     objects.append(b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")
@@ -64,3 +62,36 @@ def test_extract_pdf_text_empty_input_returns_empty_string() -> None:
 
 def test_extract_pdf_text_invalid_pdf_returns_empty_string() -> None:
     assert extract_pdf_text(b"this is not a pdf") == ""
+
+
+def test_clean_html_separates_block_elements() -> None:
+    html = (
+        "<h1>Cell biology</h1><p>Mitochondria produce ATP.</p>"
+        "<ul><li>Nucleus</li><li>Ribosome</li></ul>"
+        "<table><tr><td>Organelle</td><td>Function</td></tr></table>"
+        "<div>Line one<br>Line two</div>"
+    )
+
+    text = clean_html_content(html)
+
+    assert text == (
+        "Cell biology Mitochondria produce ATP. Nucleus Ribosome "
+        "Organelle Function Line one Line two"
+    )
+
+
+def test_clean_html_keeps_inline_elements_joined() -> None:
+    html = "<p>Mitochondria produce <b>ATP</b>, the <a href='#'>energy</a> unit.</p>"
+
+    assert clean_html_content(html) == "Mitochondria produce ATP, the energy unit."
+
+
+def test_clean_html_removes_scripts_comments_and_canvas_ui() -> None:
+    html = (
+        "<div class='ic-app-header'>Canvas header</div>"
+        "<script>track()</script><!-- hidden -->"
+        "<p>Course text</p>"
+        "<div role='navigation'>Menu</div>"
+    )
+
+    assert clean_html_content(html) == "Course text"
