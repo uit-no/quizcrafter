@@ -33,7 +33,7 @@ configure_logging()
 logger = get_logger("main")
 
 if settings.SENTRY_DSN and settings.ENVIRONMENT != "local":
-    sentry_sdk.init(dsn=str(settings.SENTRY_DSN), enable_tracing=True)
+    sentry_sdk.init(dsn=str(settings.SENTRY_DSN), traces_sample_rate=1.0)
     logger.info("sentry_initialized", dsn=str(settings.SENTRY_DSN))
 
 app: FastAPI = FastAPI(
