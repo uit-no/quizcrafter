@@ -3,6 +3,7 @@
 from unittest.mock import MagicMock, patch
 
 import pytest
+from langchain_core.messages import AIMessage
 
 from src.question.providers.base import DEFAULT_OPENAI_MODEL, DEFAULT_TEMPERATURE
 from tests.common_mocks import mock_openai_api, mock_time
@@ -118,9 +119,16 @@ async def test_generate_response_success(provider):
     ]
 
     # Use centralized test data
-    mock_response = MagicMock()
-    mock_response.content = DEFAULT_OPENAI_RESPONSE["content"]
-    mock_response.usage = DEFAULT_OPENAI_RESPONSE["usage"]
+    # Use a real AIMessage so the test matches what LangChain returns
+    usage = DEFAULT_OPENAI_RESPONSE["usage"]
+    mock_response = AIMessage(
+        content=DEFAULT_OPENAI_RESPONSE["content"],
+        usage_metadata={
+            "input_tokens": usage["prompt_tokens"],
+            "output_tokens": usage["completion_tokens"],
+            "total_tokens": usage["total_tokens"],
+        },
+    )
 
     with patch.object(provider, "_client", None):  # Start with no client
         with patch(
@@ -329,13 +337,10 @@ async def test_generate_response_counts_tokens(provider):
         LLMMessage(role="assistant", content="This is a response for token counting."),
     ]
 
-    mock_response = MagicMock()
-    mock_response.content = "Response with token counting"
-    mock_response.usage = {
-        "prompt_tokens": 20,
-        "completion_tokens": 10,
-        "total_tokens": 30,
-    }
+    mock_response = AIMessage(
+        content="Response with token counting",
+        usage_metadata={"input_tokens": 20, "output_tokens": 10, "total_tokens": 30},
+    )
 
     with patch.object(provider, "_client", None):
         with patch(
@@ -351,6 +356,28 @@ async def test_generate_response_counts_tokens(provider):
     assert response.prompt_tokens == 20
     assert response.completion_tokens == 10
     assert response.total_tokens == 30
+
+
+@pytest.mark.asyncio
+async def test_generate_response_without_usage_metadata(provider):
+    """Token counts are None when the response carries no usage metadata."""
+    from unittest.mock import AsyncMock
+
+    from src.question.providers.base import LLMMessage
+
+    with patch(
+        "src.question.providers.openai_provider.AzureChatOpenAI"
+    ) as mock_azure_openai:
+        mock_client = AsyncMock()
+        mock_client.ainvoke.return_value = AIMessage(content="No usage here")
+        mock_azure_openai.return_value = mock_client
+
+        response = await provider.generate([LLMMessage(role="user", content="Hi")])
+
+    assert response.content == "No usage here"
+    assert response.prompt_tokens is None
+    assert response.completion_tokens is None
+    assert response.total_tokens is None
 
 
 def test_provider_configuration_immutable(provider, config):
