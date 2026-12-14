@@ -40,6 +40,11 @@ class WorkflowState(TypedDict):
     workflow_metadata: dict[str, Any]
 
 
+# All four StateGraph type parameters are spelled out: mypy cannot resolve
+# LangGraph's InputT/OutputT defaults, which refer to StateT.
+WorkflowGraph = StateGraph[WorkflowState, None, WorkflowState, WorkflowState]
+
+
 class ContentChunk(BaseModel):
     """A chunk of content for question generation."""
 
@@ -89,7 +94,7 @@ class BaseQuestionWorkflow(ABC):
         self.question_type = question_type
         self.configuration = configuration
         self.template_manager = template_manager
-        self._workflow: StateGraph | None = None
+        self._workflow: WorkflowGraph | None = None
 
     @property
     @abstractmethod
@@ -98,7 +103,7 @@ class BaseQuestionWorkflow(ABC):
         pass
 
     @abstractmethod
-    def build_workflow(self) -> StateGraph:
+    def build_workflow(self) -> WorkflowGraph:
         """
         Build the LangGraph workflow for this question type.
 
@@ -159,7 +164,7 @@ class BaseQuestionWorkflow(ABC):
         """
         pass
 
-    def get_workflow(self) -> StateGraph:
+    def get_workflow(self) -> WorkflowGraph:
         """
         Get the compiled workflow.
 
