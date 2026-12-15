@@ -28,7 +28,9 @@ const DeleteQuizConfirmation = ({
       message={t("deleteConfirmation.message", { quizTitle })}
       confirmButtonText={t("actions.deleteQuiz")}
       successMessage={t("deleteConfirmation.success")}
-      mutationFn={() => QuizService.deleteQuizEndpoint({ quizId })}
+      mutationFn={() =>
+        QuizService.deleteQuizEndpoint({ path: { quiz_id: quizId } })
+      }
       onSuccess={handleSuccess}
       invalidateQueries={[["quizzes"]]}
     />

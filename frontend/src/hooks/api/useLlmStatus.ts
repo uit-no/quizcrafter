@@ -9,7 +9,7 @@ import { useQuery } from "@tanstack/react-query"
 export function useLlmStatus() {
   return useQuery({
     queryKey: queryKeys.llmStatus(),
-    queryFn: UtilsService.llmStatus,
+    queryFn: async () => (await UtilsService.llmStatus()).data,
     staleTime: 5 * 60 * 1000,
   })
 }

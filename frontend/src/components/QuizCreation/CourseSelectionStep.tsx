@@ -44,7 +44,7 @@ export function CourseSelectionStep({
     isFetching,
   } = useQuery({
     queryKey: ["canvas-courses"],
-    queryFn: CanvasService.getCourses,
+    queryFn: async () => (await CanvasService.getCourses()).data,
     retry: 1, // Only retry once instead of default 3 times
     retryDelay: 1000, // Wait 1 second between retries
     staleTime: 30000, // Consider data stale after 30 seconds

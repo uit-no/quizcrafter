@@ -9,9 +9,9 @@ import { StrictMode } from "react"
 import ReactDOM from "react-dom/client"
 import { routeTree } from "./routeTree.gen"
 
-import { ApiError } from "./client"
 import { CustomProvider } from "./components/ui/provider"
 import { toaster } from "./components/ui/toaster"
+import { ApiError } from "./lib/api/ApiError"
 import { clearAuthToken, configureApiClient } from "./lib/api/client"
 
 // Configure API client

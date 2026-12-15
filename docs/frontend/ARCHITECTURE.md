@@ -161,9 +161,20 @@ Frontend → API Client → Backend → Database
 
 #### Auto-generated API Client
 
-- Generated from backend OpenAPI specification
-- Type-safe API calls with proper error handling
-- Automatic request/response serialization
+- Generated into `src/client/` by `@hey-api/openapi-ts` with the axios client (`openapi-ts.config.ts`); regenerate with `./scripts/generate-client.sh` while the backend runs
+- One static class per backend tag (`QuizService`, `QuestionsService`, ...); method names are the backend route names (`getQuiz`, `updateQuestion`)
+- Parameters are grouped by where they go: `path`, `query` and `body`, using the backend's snake_case names
+- Calls return the axios response, so read `.data`; HTTP errors are thrown
+- `src/lib/api/client.ts` sets the base URL and Bearer token, and converts HTTP errors into `ApiError` (`@/lib/api`) with `status`, `url` and the parsed `body`
+
+```tsx
+const { data: quiz } = await QuizService.getQuiz({ path: { quiz_id: quizId } })
+
+await QuestionsService.updateQuestion({
+  path: { quiz_id: quizId, question_id: questionId },
+  body: data,
+})
+```
 
 #### Query Management
 
@@ -171,13 +182,16 @@ Frontend → API Client → Backend → Database
 // Declarative data fetching
 const { data: quiz, isLoading } = useQuery({
   queryKey: ["quiz", quizId],
-  queryFn: () => QuizService.getQuiz({ quizId }),
+  queryFn: async () =>
+    (await QuizService.getQuiz({ path: { quiz_id: quizId } })).data,
   staleTime: 30000,
 });
 
 // Optimistic mutations
 const updateQuiz = useApiMutation(
-  (data) => QuizService.updateQuiz({ quizId, data }),
+  async (data) =>
+    (await QuizService.updateQuizEndpoint({ path: { quiz_id: quizId }, body: data }))
+      .data,
   {
     successMessage: "Quiz updated successfully!",
     invalidateQueries: [["quiz", quizId], ["quizzes"]],

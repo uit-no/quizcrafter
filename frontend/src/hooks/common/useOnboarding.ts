@@ -55,13 +55,15 @@ export const useOnboarding = () => {
   const queryClient = useQueryClient()
 
   const updateOnboardingMutation = useMutation({
-    mutationFn: () =>
-      UsersService.updateUserMe({
-        requestBody: {
-          name: user?.name || "",
-          onboarding_completed: true,
-        },
-      }),
+    mutationFn: async () =>
+      (
+        await UsersService.updateUserMe({
+          body: {
+            name: user?.name || "",
+            onboarding_completed: true,
+          },
+        })
+      ).data,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.user() })
       setIsOpen(false)

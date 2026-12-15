@@ -13,7 +13,7 @@ export function useAuth() {
     error,
   } = useQuery<UserPublic | null, Error>({
     queryKey: queryKeys.user(),
-    queryFn: UsersService.readUserMe,
+    queryFn: async () => (await UsersService.readUserMe()).data,
     enabled: isAuthenticated(),
   })
 

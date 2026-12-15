@@ -189,8 +189,8 @@ function CreateQuiz() {
         custom_instructions: formData.customInstructions || null,
       }
 
-      const response = await QuizService.createNewQuiz({
-        requestBody: quizData,
+      const { data: response } = await QuizService.createNewQuiz({
+        body: quizData,
       })
 
       if (response) {

@@ -96,10 +96,10 @@ export function QuestionReview({
     queryKey: queryKeys.quizQuestions(quizId),
     queryFn: async () => {
       const response = await QuestionsService.getQuizQuestions({
-        quizId,
-        approvedOnly: false, // Get all questions for review
+        path: { quiz_id: quizId },
+        query: { approved_only: false }, // Get all questions for review
       })
-      return response
+      return response.data
     },
     ...questionsQueryConfig,
   })
@@ -177,10 +177,10 @@ export function QuestionReview({
   // Approve question mutation
   const approveQuestionMutation = useApiMutation(
     async (questionId: string) => {
-      return await QuestionsService.approveQuestion({
-        quizId,
-        questionId,
+      const response = await QuestionsService.approveQuestion({
+        path: { quiz_id: quizId, question_id: questionId },
       })
+      return response.data
     },
     {
       successMessage: t("questions.questionApproved"),
@@ -200,11 +200,11 @@ export function QuestionReview({
       questionId: string
       data: QuestionUpdateRequest
     }) => {
-      return await QuestionsService.updateQuestion({
-        quizId,
-        questionId,
-        requestBody: data,
+      const response = await QuestionsService.updateQuestion({
+        path: { quiz_id: quizId, question_id: questionId },
+        body: data,
       })
+      return response.data
     },
     {
       successMessage: t("questions.questionUpdated"),
@@ -226,14 +226,14 @@ export function QuestionReview({
       rejectionReason: RejectionReason
       rejectionFeedback?: string
     }) => {
-      return await QuestionsService.deleteQuestion({
-        quizId,
-        questionId,
-        requestBody: {
+      const response = await QuestionsService.deleteQuestion({
+        path: { quiz_id: quizId, question_id: questionId },
+        body: {
           rejection_reason: rejectionReason,
           rejection_feedback: rejectionFeedback,
         },
       })
+      return response.data
     },
     {
       successMessage: t("questions.questionRejected"),
@@ -251,10 +251,11 @@ export function QuestionReview({
   // Bulk approve mutation
   const bulkApproveMutation = useApiMutation(
     async (questionIds: string[]) => {
-      return await QuestionsService.bulkApproveQuestions({
-        quizId,
-        requestBody: { question_ids: questionIds },
+      const response = await QuestionsService.bulkApproveQuestions({
+        path: { quiz_id: quizId },
+        body: { question_ids: questionIds },
       })
+      return response.data
     },
     {
       onSuccess: () => {
@@ -284,14 +285,15 @@ export function QuestionReview({
       rejectionReason?: RejectionReason
       rejectionFeedback?: string
     }) => {
-      return await QuestionsService.bulkDeleteQuestions({
-        quizId,
-        requestBody: {
+      const response = await QuestionsService.bulkDeleteQuestions({
+        path: { quiz_id: quizId },
+        body: {
           question_ids: questionIds,
           rejection_reason: rejectionReason,
           rejection_feedback: rejectionFeedback,
         },
       })
+      return response.data
     },
     {
       onSuccess: () => {

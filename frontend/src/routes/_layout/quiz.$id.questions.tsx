@@ -115,8 +115,8 @@ function QuizQuestions() {
   const { data: quiz, isLoading } = useQuery({
     queryKey: queryKeys.quiz(id),
     queryFn: async () => {
-      const response = await QuizService.getQuiz({ quizId: id })
-      return response
+      const response = await QuizService.getQuiz({ path: { quiz_id: id } })
+      return response.data
     },
     ...quizQueryConfig,
     refetchInterval: questionsPolling, // Use questions-specific polling logic
