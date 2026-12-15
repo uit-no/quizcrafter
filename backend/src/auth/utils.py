@@ -18,9 +18,7 @@ ALGORITHM = "HS256"
 
 
 def create_access_token(
-    subject: str | int,
-    expires_delta: timedelta | None = None,
-    token_version: int = 0,
+    subject: str | int, expires_delta: timedelta | None = None
 ) -> str:
     """
     Create a JWT access token.
@@ -28,18 +26,18 @@ def create_access_token(
     **Parameters:**
         subject: The subject of the token (usually user ID)
         expires_delta: Optional custom expiration time
-        token_version: The user's current token version (``ver`` claim)
 
     **Returns:**
         str: Encoded JWT token
     """
-    now = datetime.now(timezone.utc)
     if expires_delta:
-        expire = now + expires_delta
+        expire = datetime.now(timezone.utc) + expires_delta
     else:
-        expire = now + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+        expire = datetime.now(timezone.utc) + timedelta(
+            minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
+        )
 
-    to_encode = {"exp": expire, "iat": now, "sub": str(subject), "ver": token_version}
+    to_encode = {"exp": expire, "sub": str(subject)}
     encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
 

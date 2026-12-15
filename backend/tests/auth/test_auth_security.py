@@ -1,7 +1,7 @@
 """Security tests for the Canvas OAuth flow and app JWT handling.
 
 Covers the OAuth `state` check (login CSRF), the token in the redirect's URL
-fragment, JWT revocation on logout, and 401 responses for unusable tokens.
+fragment, the token lifetime, and 401 responses for unusable tokens.
 """
 
 from datetime import timedelta
@@ -20,9 +20,7 @@ from src.config import settings
 
 
 def _auth_header(user: User, **kwargs) -> dict[str, str]:
-    token = create_access_token(
-        subject=str(user.id), token_version=user.token_version, **kwargs
-    )
+    token = create_access_token(subject=str(user.id), **kwargs)
     return {"Authorization": f"Bearer {token}"}
 
 
@@ -106,8 +104,7 @@ def test_callback_with_matching_state_returns_token_in_fragment(client: TestClie
     token = parse_qs(location.fragment)["token"][0]
 
     payload = jwt.decode(token, settings.SECRET_KEY, algorithms=["HS256"])
-    assert payload["ver"] == 0
-    assert "iat" in payload
+    assert payload["sub"]
     # The one-time state cookie is cleared
     assert f'{OAUTH_STATE_COOKIE}=""' in response.headers["set-cookie"]
 
@@ -152,22 +149,3 @@ def test_token_for_deleted_user_returns_401(
 
     response = client.get("/users/me", headers=headers)
     assert response.status_code == 401
-
-
-def test_logout_revokes_previously_issued_tokens(
-    client: TestClient, session: Session, user: User
-):
-    headers = _auth_header(user)
-    other_device = _auth_header(user)
-
-    with patch("httpx.AsyncClient.delete", new_callable=AsyncMock):
-        response = client.delete("/auth/logout", headers=headers)
-    assert response.status_code == 200
-
-    session.refresh(user)
-    assert user.token_version == 1
-    # Every token issued before the logout is now rejected
-    assert client.get("/users/me", headers=headers).status_code == 401
-    assert client.get("/users/me", headers=other_device).status_code == 401
-    # A token issued after the logout (a new login) works
-    assert client.get("/users/me", headers=_auth_header(user)).status_code == 200

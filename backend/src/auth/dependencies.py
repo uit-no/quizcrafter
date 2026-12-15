@@ -41,14 +41,13 @@ def get_current_user(
         User: The authenticated user object
 
     **Raises:**
-        HTTPException(401): Invalid, expired or revoked token, or user not found
+        HTTPException(401): Invalid or expired token, or user not found
             (401 makes the frontend clear the token and send the user to login)
 
     **Security:**
     - Validates JWT signature using secret key
     - Checks token expiration
     - Verifies user still exists in database
-    - Rejects tokens revoked by logout (``ver`` claim vs ``User.token_version``)
     - Ensures bearer token format
 
     **Usage:**
@@ -84,14 +83,6 @@ def get_current_user(
     user = get_user_by_id(session, UUID(token_data.sub))
     if not user:
         logger.warning("user_not_found", user_id=token_data.sub)
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Could not validate credentials",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-
-    if token_data.ver != (user.token_version or 0):
-        logger.warning("revoked_jwt_token", user_id=token_data.sub)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Could not validate credentials",

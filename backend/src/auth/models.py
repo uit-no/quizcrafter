@@ -41,9 +41,6 @@ class User(SQLModel, table=True):
         sa_column=Column(DateTime(timezone=True), nullable=True),
     )
     token_type: str = Field(default="Bearer")
-    # Embedded in every app JWT ("ver" claim). Incrementing it on logout
-    # invalidates all JWTs issued before.
-    token_version: int = Field(default=0, sa_column_kwargs={"server_default": "0"})
     onboarding_completed: bool = Field(
         default=False, description="Whether user has completed onboarding"
     )

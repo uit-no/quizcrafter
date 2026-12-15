@@ -102,15 +102,6 @@ def update_user_tokens(
     return user
 
 
-def revoke_user_sessions(session: Session, user: User) -> User:
-    """Invalidate every app JWT issued to the user so far (used on logout)."""
-    user.token_version = (user.token_version or 0) + 1
-    session.add(user)
-    session.commit()
-    session.refresh(user)
-    return user
-
-
 def clear_user_tokens(session: Session, user: User) -> User:
     """Clear user's Canvas tokens"""
     user.access_token = ""

@@ -27,7 +27,6 @@ from .service import (
     create_user,
     get_decrypted_access_token,
     get_user_by_canvas_id,
-    revoke_user_sessions,
     update_user_tokens,
 )
 from .utils import create_access_token, verify_oauth_state
@@ -264,9 +263,7 @@ async def auth_canvas(session: SessionDep, request: Request) -> RedirectResponse
 
         access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
         access_token = create_access_token(
-            subject=str(user.id),
-            expires_delta=access_token_expires,
-            token_version=user.token_version or 0,
+            subject=str(user.id), expires_delta=access_token_expires
         )
 
         # The token goes in the URL fragment, which browsers never send to a
@@ -390,9 +387,8 @@ async def logout_canvas(
             "canvas_token_retrieval_failed", error=str(e), error_type=type(e).__name__
         )
 
-    # Clear tokens from our database and invalidate every app JWT issued so far
+    # Clear tokens from our database
     clear_user_tokens(session, current_user)
-    revoke_user_sessions(session, current_user)
 
     logger.info(
         "logout_completed",

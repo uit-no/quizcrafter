@@ -47,7 +47,6 @@ class TokenPayload(SQLModel):
     """JWT token payload schema."""
 
     sub: str | None = None
-    ver: int = 0
 
 
 # Canvas OAuth schemas
