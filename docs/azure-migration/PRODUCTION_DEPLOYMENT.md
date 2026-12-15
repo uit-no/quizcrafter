@@ -40,7 +40,7 @@
 │  │  │  (Docker container)      │   │  (Docker container)      │      │  │
 │  │  │                          │   │                          │      │  │
 │  │  │  • FastAPI + Python 3.10 │   │  • React SPA             │      │  │
-│  │  │  • Port 8000             │   │  • nginx:1 on port 80    │      │  │
+│  │  │  • Port 8000             │   │  • nginx on port 8080    │      │  │
 │  │  │  • System Managed ID     │   │  • SPA routing           │      │  │
 │  │  │  • VNet integrated       │   │  • System Managed ID     │      │  │
 │  │  │  • staging slot          │   │  • staging slot          │      │  │
@@ -169,7 +169,7 @@ User Browser
 | App Service Plan | `p-qzcrft-asp` | Microsoft.Web/serverfarms | PremiumV3 P0v3, Linux, 1 instance |
 | Backend App Service | `p-qzcrft-backend` | Microsoft.Web/sites | Docker container, managed identity |
 | Backend Staging Slot | `p-qzcrft-backend/staging` | Microsoft.Web/sites/slots | Available for blue-green |
-| Frontend App Service | `p-qzcrft-frontend` | Microsoft.Web/sites | Docker container, nginx:1, managed identity |
+| Frontend App Service | `p-qzcrft-frontend` | Microsoft.Web/sites | Docker container, nginx (non-root, port 8080), managed identity |
 | Frontend Staging Slot | `p-qzcrft-frontend/staging` | Microsoft.Web/sites/slots | Available for blue-green |
 | Container Registry | `pqzcrftacr` | Microsoft.ContainerRegistry | Basic, admin disabled |
 | Key Vault | `p-qzcrft-kv` | Microsoft.KeyVault | RBAC authorization, soft delete |
@@ -626,7 +626,7 @@ az webapp log download \
 
 ## Phase 6: Deploy Frontend
 
-The frontend uses a two-stage Docker build: `node:20` builds the Vite/React app, `nginx:1` serves the static bundle on port 80. `VITE_API_URL` is baked in at build time from `frontend/.env.production`.
+The frontend uses a two-stage Docker build: `node:20` builds the Vite/React app, `nginxinc/nginx-unprivileged:1` serves the static bundle as a non-root user on port 8080. `VITE_API_URL` is baked in at build time from `frontend/.env.production`.
 
 > **Note:** The Dockerfile declares `ARG VITE_API_URL` with **no default value**. This is intentional and critical. If you write `ARG VITE_API_URL=${VITE_API_URL}`, Docker defaults the arg to an empty string when no `--build-arg` is passed. Docker ARG values are exposed as process environment variables during `RUN` commands, and Vite gives process env vars higher priority than `.env` files — so the empty string would override `frontend/.env.production` and break the build. With no default (`ARG VITE_API_URL`), the variable is unset when not provided, and Vite correctly reads `frontend/.env.production`.
 
@@ -681,7 +681,7 @@ az webapp config appsettings set \
   --name p-qzcrft-frontend \
   --resource-group p-qzcrft \
   --settings \
-    WEBSITES_PORT="80" \
+    WEBSITES_PORT="8080" \
     WEBSITES_ENABLE_APP_SERVICE_STORAGE="false"
 
 # Security settings
@@ -695,7 +695,8 @@ az webapp config set \
 ```
 
 > **Key notes:**
-> - `WEBSITES_PORT=80` — nginx listens on port 80.
+> - `WEBSITES_PORT=8080` — nginx runs as a non-root user and listens on port 8080. Images built before December 2026 listened on port 80; when moving to the non-root image, set `WEBSITES_PORT=8080` on the production app **and** the staging slot first, or the container will fail its HTTP pings.
+> - nginx sends the security headers (Content-Security-Policy, X-Frame-Options, …). The CSP's `connect-src` allows the origin of the `VITE_API_URL` used by the build, so a frontend image only works against the backend it was built for.
 > - `appCommandLine` must be cleared via `az resource update` — the `--startup-file ""` flag on `az webapp config set` does not clear it.
 > - SPA routing is handled by nginx's `try_files $uri /index.html =404;` directive. No PM2 needed.
 
