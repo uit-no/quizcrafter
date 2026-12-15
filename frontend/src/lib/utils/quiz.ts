@@ -287,13 +287,13 @@ export function getQuizQuestionTypes(quiz: Quiz): string[] {
 
   const types = new Set<string>()
 
-  Object.values(quiz.selected_modules).forEach((module: any) => {
+  for (const module of Object.values(quiz.selected_modules) as any[]) {
     if (module.question_batches) {
-      module.question_batches.forEach((batch: QuestionBatch) => {
+      for (const batch of module.question_batches as QuestionBatch[]) {
         types.add(batch.question_type)
-      })
+      }
     }
-  })
+  }
 
   return Array.from(types)
 }
@@ -309,18 +309,18 @@ export function getModuleQuestionTypeBreakdown(
 
   const breakdown: Record<string, Record<string, number>> = {}
 
-  Object.entries(quiz.selected_modules).forEach(
-    ([moduleId, module]: [string, any]) => {
-      breakdown[moduleId] = {}
+  for (const [moduleId, module] of Object.entries(
+    quiz.selected_modules,
+  ) as Array<[string, any]>) {
+    breakdown[moduleId] = {}
 
-      if (module.question_batches) {
-        module.question_batches.forEach((batch: QuestionBatch) => {
-          breakdown[moduleId][batch.question_type] =
-            (breakdown[moduleId][batch.question_type] || 0) + batch.count
-        })
+    if (module.question_batches) {
+      for (const batch of module.question_batches as QuestionBatch[]) {
+        breakdown[moduleId][batch.question_type] =
+          (breakdown[moduleId][batch.question_type] || 0) + batch.count
       }
-    },
-  )
+    }
+  }
 
   return breakdown
 }
@@ -342,21 +342,21 @@ export function getModuleQuestionBatchBreakdown(
     Array<{ questionType: string; count: number; difficulty: string }>
   > = {}
 
-  Object.entries(quiz.selected_modules).forEach(
-    ([moduleId, module]: [string, any]) => {
-      breakdown[moduleId] = []
+  for (const [moduleId, module] of Object.entries(
+    quiz.selected_modules,
+  ) as Array<[string, any]>) {
+    breakdown[moduleId] = []
 
-      if (module.question_batches) {
-        module.question_batches.forEach((batch: QuestionBatch) => {
-          breakdown[moduleId].push({
-            questionType: batch.question_type,
-            count: batch.count,
-            difficulty: batch.difficulty || "medium", // Default to medium for backward compatibility
-          })
+    if (module.question_batches) {
+      for (const batch of module.question_batches as QuestionBatch[]) {
+        breakdown[moduleId].push({
+          questionType: batch.question_type,
+          count: batch.count,
+          difficulty: batch.difficulty || "medium", // Default to medium for backward compatibility
         })
       }
-    },
-  )
+    }
+  }
 
   return breakdown
 }

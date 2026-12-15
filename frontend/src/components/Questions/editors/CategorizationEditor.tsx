@@ -135,23 +135,23 @@ function CategorizationEditorComponent({
         }> = []
 
         // Process each category and its items with stable IDs
-        formData.categories.forEach((formCategory) => {
+        for (const formCategory of formData.categories) {
           const categoryItemIds: string[] = []
 
-          formCategory.items.forEach((formItem) => {
+          for (const formItem of formCategory.items) {
             items.push({
               id: formItem.id, // Use existing stable ID
               text: formItem.text,
             })
             categoryItemIds.push(formItem.id)
-          })
+          }
 
           categories.push({
             id: formCategory.id, // Use existing stable ID
             name: formCategory.name,
             correct_items: categoryItemIds,
           })
-        })
+        }
 
         const updateData: QuestionUpdateRequest = {
           question_data: {

@@ -95,10 +95,13 @@ export const useOnboarding = () => {
     }
   }
 
+  // Open onboarding shortly after a user who hasn't completed it loads.
+  // Reads user directly so the effect only depends on user.
   useEffect(() => {
-    if (user && !isOnboardingCompleted()) {
+    if (user && !user.onboarding_completed) {
       const timer = setTimeout(() => {
-        startOnboarding()
+        setCurrentStep(1)
+        setIsOpen(true)
       }, 500)
       return () => clearTimeout(timer)
     }

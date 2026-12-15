@@ -39,13 +39,13 @@ export function getBlankPositions(questionText: string): number[] {
   const tags = parseBlankTags(questionText)
   const positions: number[] = []
 
-  tags.forEach((tag) => {
+  for (const tag of tags) {
     const match = tag.match(/\[blank_(\d+)\]/)
     if (match) {
       const position = Number.parseInt(match[1], 10)
       positions.push(position)
     }
-  })
+  }
 
   // Sort positions and return unique values
   return [...new Set(positions)].sort((a, b) => a - b)
@@ -80,13 +80,13 @@ export function findDuplicatePositions(questionText: string): number[] {
   const tags = parseBlankTags(questionText)
   const positionCounts: Record<number, number> = {}
 
-  tags.forEach((tag) => {
+  for (const tag of tags) {
     const match = tag.match(/\[blank_(\d+)\]/)
     if (match) {
       const position = Number.parseInt(match[1], 10)
       positionCounts[position] = (positionCounts[position] || 0) + 1
     }
-  })
+  }
 
   return Object.entries(positionCounts)
     .filter(([_, count]) => count > 1)
@@ -222,7 +222,7 @@ export function validateBlankTextComprehensive(
   const positionCounts: Record<number, number> = {}
 
   // Process each tag once
-  potentialTags.forEach((tag) => {
+  for (const tag of potentialTags) {
     if (validateBlankTagFormat(tag)) {
       const match = tag.match(/\[blank_(\d+)\]/)
       if (match) {
@@ -233,7 +233,7 @@ export function validateBlankTextComprehensive(
     } else {
       invalidTags.push(tag)
     }
-  })
+  }
 
   // Get unique positions and sort them
   const uniquePositions = [...new Set(validPositions)].sort((a, b) => a - b)

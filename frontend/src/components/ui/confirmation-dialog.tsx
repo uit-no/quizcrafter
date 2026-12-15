@@ -63,9 +63,9 @@ const ConfirmationDialog = ({
       setIsOpen(false)
 
       // Invalidate specified queries
-      invalidateQueries.forEach((queryKey) => {
+      for (const queryKey of invalidateQueries) {
         queryClient.invalidateQueries({ queryKey })
-      })
+      }
 
       // Call custom onSuccess handler
       onSuccess?.()

@@ -90,18 +90,18 @@ function CreateQuiz() {
       const moduleQuestions = { ...formData.moduleQuestions }
 
       // Initialize empty arrays for newly selected modules
-      Object.keys(modules).forEach((moduleId) => {
+      for (const moduleId of Object.keys(modules)) {
         if (!moduleQuestions[moduleId]) {
           moduleQuestions[moduleId] = []
         }
-      })
+      }
 
       // Remove deselected modules
-      Object.keys(moduleQuestions).forEach((moduleId) => {
+      for (const moduleId of Object.keys(moduleQuestions)) {
         if (!modules[moduleId]) {
           delete moduleQuestions[moduleId]
         }
-      })
+      }
 
       updateFormData({
         selectedModules: modules,
@@ -150,7 +150,7 @@ function CreateQuiz() {
       // Transform data to new backend format
       const selectedModulesWithBatches = Object.entries(
         formData.selectedModules,
-      ).reduce((acc, [moduleId, moduleName]) => {
+      ).reduce<Record<string, any>>((acc, [moduleId, moduleName]) => {
         // Check if this is a manual module
         const isManual = moduleId.startsWith("manual_")
 
@@ -175,10 +175,8 @@ function CreateQuiz() {
           }
         }
 
-        return {
-          ...acc,
-          [moduleId]: moduleData,
-        }
+        acc[moduleId] = moduleData
+        return acc
       }, {})
 
       const quizData = {
