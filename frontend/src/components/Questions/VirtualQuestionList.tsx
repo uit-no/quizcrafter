@@ -179,6 +179,7 @@ export const VirtualQuestionList = memo(
     })
 
     // Trigger remeasurement when editingId changes
+    // biome-ignore lint/correctness/useExhaustiveDependencies: editingId is the trigger, not a value read inside
     useEffect(() => {
       virtualizer.measure()
     }, [editingId, virtualizer])

@@ -1,7 +1,7 @@
 """Tests for Canvas service layer."""
 
 import uuid
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -261,13 +261,15 @@ def test_convert_question_to_canvas_format_multiple_choice():
     entry = item["entry"]
     assert entry["interaction_type_slug"] == "choice"
     assert "What is the capital of France?" in entry["item_body"]
-    assert entry["scoring_data"]["value"] == "choice_2"  # B = index 1, so choice_2
 
     # Verify choices
     choices = entry["interaction_data"]["choices"]
     assert len(choices) == 4
     assert choices[0]["item_body"] == "<p>London</p>"
     assert choices[1]["item_body"] == "<p>Paris</p>"
+
+    # The correct answer (B, Paris) is scored by its choice ID
+    assert entry["scoring_data"]["value"] == choices[1]["id"]
 
 
 @pytest.mark.parametrize(
@@ -321,7 +323,7 @@ async def test_canvas_service_error_handling():
     # Mock time.sleep to avoid actual delays during retries
     with (
         patch("httpx.AsyncClient") as mock_client,
-        patch("asyncio.sleep") as mock_sleep,
+        patch("asyncio.sleep"),
     ):
         # Simulate network failure
         mock_client.return_value.__aenter__.return_value.get.side_effect = Exception(
@@ -552,7 +554,7 @@ def test_convert_question_to_canvas_format_fill_in_blank_uuid_generation():
         assert scoring_id in blank_ids
 
 
-def test_convert_question_to_canvas_format_multiple_choice():
+def test_convert_question_to_canvas_format_multiple_choice_regression():
     """Test Canvas format conversion for Multiple Choice question (regression test)."""
     from src.canvas.service import convert_question_to_canvas_format
 

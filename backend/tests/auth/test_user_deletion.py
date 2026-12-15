@@ -1,20 +1,15 @@
 """Tests for user deletion with quiz anonymization."""
 
-import uuid
 from datetime import datetime
 
-import pytest
-from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
-from src.main import app
 from src.question.models import Question
 from src.question.types import QuestionType
 from src.quiz.models import Quiz
 from tests.conftest import create_quiz_in_session, create_user_in_session
 from tests.test_data import (
     DEFAULT_MCQ_DATA,
-    DEFAULT_SELECTED_MODULES,
     get_unique_user_data,
 )
 
@@ -47,7 +42,6 @@ def test_user_deletion_anonymizes_quizzes(session: Session):
     # (since the actual delete_user_me requires authentication)
     user_quizzes = session.exec(select(Quiz).where(Quiz.owner_id == user.id)).all()
 
-    quiz_count = len(user_quizzes)
     total_questions_deleted = 0
 
     for quiz in user_quizzes:
@@ -190,7 +184,6 @@ def test_user_deletion_gdpr_compliance(session: Session):
     # Store original user data
     user_id = user.id
     canvas_id = user.canvas_id
-    user_name = user.name
 
     # Simulate complete user deletion process
     user_quizzes = session.exec(select(Quiz).where(Quiz.owner_id == user.id)).all()

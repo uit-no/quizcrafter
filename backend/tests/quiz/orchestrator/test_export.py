@@ -5,10 +5,6 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from tests.common_mocks import (
-    mock_canvas_api,
-    mock_database_operations,
-)
 from tests.test_data import (
     DEFAULT_CANVAS_QUIZ_RESPONSE,
     DEFAULT_FILL_IN_BLANK_DATA,

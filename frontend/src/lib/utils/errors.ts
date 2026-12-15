@@ -1,5 +1,5 @@
-import { ApiError } from "@/client"
 import i18n from "@/i18n"
+import { ApiError } from "@/lib/api"
 
 /**
  * Error handling utility functions

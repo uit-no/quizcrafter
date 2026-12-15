@@ -74,10 +74,11 @@ export const ManualQuestionDialog = memo(function ManualQuestionDialog({
   // Create question mutation with proper error handling and query invalidation
   const createQuestionMutation = useApiMutation(
     async (questionData: QuestionCreateRequest) => {
-      return await QuestionsService.createQuestion({
-        quizId,
-        requestBody: questionData,
+      const response = await QuestionsService.createQuestion({
+        path: { quiz_id: quizId },
+        body: questionData,
       })
+      return response.data
     },
     {
       successMessage: t("validation:questions.createSuccess"),

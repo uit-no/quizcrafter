@@ -170,5 +170,9 @@
     "removeDistractor": "Fjern distraktor {{number}}",
     "removeCategory": "Fjern kategori {{number}}",
     "removeItem": "Fjern element {{number}}"
+  },
+  "llmFallback": {
+    "title": "Utviklingsmodus: mock-LLM i bruk",
+    "description": "Azure OpenAI er ikke konfigurert, så spørsmålene genereres av mock-leverandøren. De er plassholdere merket [MOCK] og er ikke basert på emneinnholdet ditt. Legg til Azure OpenAI-innstillingene i .env for å bruke den ekte modellen."
   }
 }

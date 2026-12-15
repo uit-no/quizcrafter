@@ -1,8 +1,6 @@
 """Tests for the template manager with question type-based template discovery."""
 
 import json
-from pathlib import Path
-from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 

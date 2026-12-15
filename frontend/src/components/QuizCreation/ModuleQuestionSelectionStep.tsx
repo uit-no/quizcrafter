@@ -31,6 +31,7 @@ import { LOCALIZED_ROUTES } from "@/lib/routes"
 import {
   calculateModuleQuestions,
   calculateTotalQuestionsFromBatches,
+  nextAvailableBatchCombination,
   validateModuleBatches,
 } from "@/lib/utils"
 
@@ -121,19 +122,22 @@ export const ModuleQuestionSelectionStep: React.FC<
       return
     }
 
+    // Start from a type/difficulty pair the module doesn't use yet, so adding
+    // a batch never creates a duplicate combination
     const newBatch: QuestionBatch = {
-      question_type: QUESTION_BATCH_DEFAULTS.DEFAULT_QUESTION_TYPE,
+      ...nextAvailableBatchCombination(currentBatches),
       count: QUESTION_BATCH_DEFAULTS.DEFAULT_QUESTION_COUNT,
-      difficulty: QUESTION_BATCH_DEFAULTS.DEFAULT_DIFFICULTY,
     }
 
     const updatedBatches = [...currentBatches, newBatch]
     onModuleQuestionChange(moduleId, updatedBatches)
 
-    // Clear validation errors
+    // Show any remaining problems with the module's batches
+    const errors = validateModuleBatches(updatedBatches)
     setValidationErrors((prev) => {
       const newErrors = { ...prev }
-      delete newErrors[moduleId]
+      if (errors.length > 0) newErrors[moduleId] = errors
+      else delete newErrors[moduleId]
       return newErrors
     })
   }
@@ -145,14 +149,14 @@ export const ModuleQuestionSelectionStep: React.FC<
     )
     onModuleQuestionChange(moduleId, updatedBatches)
 
-    // Clear validation errors if removing resolved the issue
-    if (updatedBatches.length <= VALIDATION_RULES.MAX_BATCHES_PER_MODULE) {
-      setValidationErrors((prev) => {
-        const newErrors = { ...prev }
-        delete newErrors[moduleId]
-        return newErrors
-      })
-    }
+    // Re-check the remaining batches (removing one can resolve a duplicate)
+    const errors = validateModuleBatches(updatedBatches)
+    setValidationErrors((prev) => {
+      const newErrors = { ...prev }
+      if (errors.length > 0) newErrors[moduleId] = errors
+      else delete newErrors[moduleId]
+      return newErrors
+    })
   }
 
   const updateBatch = (

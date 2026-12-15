@@ -91,6 +91,7 @@ export const FillInBlankEditor = memo(function FillInBlankEditor({
     }
 
     // Extract validation errors for display
+    // biome-ignore lint/correctness/useExhaustiveDependencies: react-hook-form mutates errors in place, so the watched values trigger the recompute
     const validationErrors = useMemo((): BlankValidationError[] => {
       const formErrors: BlankValidationError[] = []
 

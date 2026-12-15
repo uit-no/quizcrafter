@@ -1,27 +1,24 @@
 import { defineConfig } from "@hey-api/openapi-ts"
 
 export default defineConfig({
-  client: "legacy/axios",
   input: "./openapi.json",
   output: "./src/client",
-  // exportSchemas: true,
   plugins: [
     {
+      name: "@hey-api/client-axios",
+      // Calls return the axios response and throw on HTTP errors; an
+      // interceptor in src/lib/api/client.ts turns those into ApiError.
+      throwOnError: true,
+    },
+    {
       name: "@hey-api/sdk",
-      // NOTE: this doesn't allow tree-shaking
-      asClass: true,
-      operationId: true,
-      methodNameBuilder: (operation) => {
-        // @ts-ignore
-        let name: string = operation.name
-        // @ts-ignore
-        const service: string = operation.service
-
-        if (service && name.toLowerCase().startsWith(service.toLowerCase())) {
-          name = name.slice(service.length)
-        }
-
-        return name.charAt(0).toLowerCase() + name.slice(1)
+      operations: {
+        strategy: "byTags",
+        containerName: "{{name}}Service",
+        methods: "static",
+        // operationIds are "<tag>-<route_name>" (see custom_generate_unique_id
+        // in backend/src/main.py): keep only the route name, e.g. getQuiz.
+        methodName: (name: string) => name.slice(name.lastIndexOf("-") + 1),
       },
     },
   ],

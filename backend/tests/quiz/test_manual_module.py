@@ -213,7 +213,6 @@ async def test_process_multiple_uploaded_files_total_size_validation():
     # Or change the test to use different size files
 
     # Working solution: Use 4 files that total just over 25MB
-    file_size = int(6.3 * 1024 * 1024)  # 6.3MB each - exceeds individual limit
 
     # Better approach: Use 3 large files that exceed total but stay under individual
     # 3 files of 4.9MB each = 14.7MB (under 25MB)

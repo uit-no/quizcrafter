@@ -5,18 +5,8 @@ from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
-from tests.common_mocks import (
-    mock_content_extraction,
-    mock_database_operations,
-)
 from tests.test_data import (
-    DEFAULT_CANVAS_COURSE,
-    DEFAULT_EXTRACTED_CONTENT,
-    DEFAULT_SELECTED_MODULES,
-    DEFAULT_USER_DATA,
-    MANUAL_MODULE_DATA,
     get_unique_course_data,
-    get_unique_user_data,
 )
 
 

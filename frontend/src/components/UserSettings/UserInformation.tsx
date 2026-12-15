@@ -4,12 +4,7 @@ import { useState } from "react"
 import { type SubmitHandler, useForm } from "react-hook-form"
 import { Trans, useTranslation } from "react-i18next"
 
-import {
-  type ApiError,
-  type UserPublic,
-  type UserUpdateMe,
-  UsersService,
-} from "@/client"
+import { type UserPublic, type UserUpdateMe, UsersService } from "@/client"
 import { FormField, FormGroup } from "@/components/forms"
 import { useAuth } from "@/hooks/auth"
 import {
@@ -17,6 +12,7 @@ import {
   useErrorHandler,
   useLocalizedRoute,
 } from "@/hooks/common"
+import type { ApiError } from "@/lib/api"
 import { LOCALIZED_ROUTES } from "@/lib/routes"
 import LanguagePreference from "./LanguagePreference"
 
@@ -47,8 +43,8 @@ const UserInformation = () => {
   }
 
   const mutation = useMutation({
-    mutationFn: (data: UserUpdateMe) =>
-      UsersService.updateUserMe({ requestBody: data }),
+    mutationFn: async (data: UserUpdateMe) =>
+      (await UsersService.updateUserMe({ body: data })).data,
     onSuccess: () => {
       showSuccessToast(t("userSettings.updateSuccess"))
     },

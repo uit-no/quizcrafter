@@ -7,8 +7,6 @@ import pytest
 
 from tests.common_mocks import mock_time
 from tests.test_data import (
-    DEFAULT_EXTRACTED_CONTENT,
-    DEFAULT_FILE_CONTENT,
     DEFAULT_PAGE_CONTENT,
 )
 

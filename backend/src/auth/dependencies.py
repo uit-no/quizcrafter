@@ -4,10 +4,9 @@ Authentication dependencies for FastAPI.
 
 from typing import Annotated
 
+import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from jose import jwt
-from jose.exceptions import JWTError
 from pydantic import ValidationError
 
 from src.config import get_logger, settings
@@ -42,8 +41,8 @@ def get_current_user(
         User: The authenticated user object
 
     **Raises:**
-        HTTPException(401): Invalid token or user not found
-        HTTPException(403): Token validation failed
+        HTTPException(401): Invalid or expired token, or user not found
+            (401 makes the frontend clear the token and send the user to login)
 
     **Security:**
     - Validates JWT signature using secret key
@@ -62,18 +61,20 @@ def get_current_user(
     try:
         payload = jwt.decode(token, settings.SECRET_KEY, algorithms=["HS256"])
         token_data = TokenPayload(**payload)
-    except (JWTError, ValidationError):
+    except (jwt.InvalidTokenError, ValidationError):
         logger.warning("invalid_jwt_token", error="Token validation failed")
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Could not validate credentials",
+            headers={"WWW-Authenticate": "Bearer"},
         )
 
     if not token_data.sub:
         logger.warning("jwt_missing_subject", error="Token has no subject")
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Could not validate credentials",
+            headers={"WWW-Authenticate": "Bearer"},
         )
 
     # Get user from database
@@ -83,8 +84,9 @@ def get_current_user(
     if not user:
         logger.warning("user_not_found", user_id=token_data.sub)
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found",
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Could not validate credentials",
+            headers={"WWW-Authenticate": "Bearer"},
         )
 
     return user

@@ -1,13 +1,23 @@
 FROM node:20
 
+# Browsers live outside any home directory so the non-root user can use them
+ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+
 WORKDIR /app
+RUN chown node:node /app
 
-COPY package*.json /app/
-
+# Install npm packages as the non-root user
+USER node
+COPY --chown=node:node package*.json /app/
 RUN npm install
 
+# Browser system packages need root
+USER root
 RUN npx -y playwright install --with-deps
 
-COPY ./ /app/
+# Run the tests as the non-root user (uid 1000). The report folders mounted from
+# the host (blob-report, test-results) must be writable by that uid.
+USER node
+COPY --chown=node:node ./ /app/
 
 ARG VITE_API_URL=${VITE_API_URL}

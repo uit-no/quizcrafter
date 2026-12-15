@@ -2,6 +2,7 @@ import sentry_sdk
 from fastapi import APIRouter, FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
+from pydantic import BaseModel
 from starlette.middleware.cors import CORSMiddleware
 
 # Import all models to ensure SQLAlchemy can resolve relationships
@@ -32,8 +33,9 @@ configure_logging()
 logger = get_logger("main")
 
 if settings.SENTRY_DSN and settings.ENVIRONMENT != "local":
-    sentry_sdk.init(dsn=str(settings.SENTRY_DSN), enable_tracing=True)
-    logger.info("sentry_initialized", dsn=str(settings.SENTRY_DSN))
+    sentry_sdk.init(dsn=str(settings.SENTRY_DSN), traces_sample_rate=1.0)
+    # Log only the host: the DSN carries the project key.
+    logger.info("sentry_initialized", sentry_host=settings.SENTRY_DSN.host)
 
 app: FastAPI = FastAPI(
     title=settings.PROJECT_NAME,
@@ -113,6 +115,29 @@ async def health_check_ready() -> dict[str, str]:
         raise HTTPException(
             status_code=503, detail={"status": "error", "db": "unreachable"}
         )
+
+
+class LLMStatus(BaseModel):
+    """Which LLM provider question generation uses."""
+
+    provider: str
+    mock_fallback_active: bool
+
+
+@api_router.get("/utils/llm-status", tags=["utils"], response_model=LLMStatus)
+async def llm_status() -> LLMStatus:
+    """
+    Report the LLM provider used for question generation.
+
+    mock_fallback_active is True only in the local environment when Azure
+    OpenAI is not configured, so questions come from the mock provider.
+    The frontend shows a development warning card when it is True.
+    """
+    from src.question.providers import LLMProvider, get_llm_provider_registry
+
+    fallback = get_llm_provider_registry().is_mock_fallback_active()
+    provider = LLMProvider.MOCK if fallback else LLMProvider.OPENAI
+    return LLMStatus(provider=provider.value, mock_fallback_active=fallback)
 
 
 # Add global exception handlers

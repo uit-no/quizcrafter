@@ -7,6 +7,7 @@ from unittest.mock import Mock
 import pytest
 from sqlmodel import Session
 
+from src.exceptions import ResourceNotFoundError
 from tests.conftest import create_user_in_session
 
 
@@ -261,7 +262,7 @@ def test_quiz_validation_for_content_extraction_deleted(session: Session):
         assert validated_quiz.deleted is True  # Should be soft-deleted
     except Exception as e:
         # If an exception is raised, that's also valid behavior
-        assert isinstance(e, (ResourceNotFoundError, ValueError))
+        assert isinstance(e, ResourceNotFoundError | ValueError)
 
 
 def test_quiz_validation_for_question_generation_success(session: Session):

@@ -9,29 +9,29 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as LoginRouteImport } from './routes/login'
 import { Route as LayoutRouteImport } from './routes/_layout'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as LayoutIndexRouteImport } from './routes/_layout/index'
-import { Route as LoginSuccessRouteImport } from './routes/login/success'
-import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
-import { Route as LayoutQuizzesRouteImport } from './routes/_layout/quizzes'
-import { Route as LayoutQuestionTypesNoRouteImport } from './routes/_layout/question-types-no'
-import { Route as LayoutQuestionTypesRouteImport } from './routes/_layout/question-types'
-import { Route as LayoutPrivacyPolicyNoRouteImport } from './routes/_layout/privacy-policy-no'
-import { Route as LayoutPrivacyPolicyRouteImport } from './routes/_layout/privacy-policy'
 import { Route as LayoutCreateQuizRouteImport } from './routes/_layout/create-quiz'
-import { Route as LayoutQuizIdRouteImport } from './routes/_layout/quiz.$id'
+import { Route as LayoutPrivacyPolicyRouteImport } from './routes/_layout/privacy-policy'
+import { Route as LayoutPrivacyPolicyNoRouteImport } from './routes/_layout/privacy-policy-no'
+import { Route as LayoutQuestionTypesRouteImport } from './routes/_layout/question-types'
+import { Route as LayoutQuestionTypesNoRouteImport } from './routes/_layout/question-types-no'
+import { Route as LayoutQuizzesRouteImport } from './routes/_layout/quizzes'
+import { Route as LayoutSettingsRouteImport } from './routes/_layout/settings'
+import { Route as LoginSuccessRouteImport } from './routes/login/success'
 import { Route as LayoutInviteTokenRouteImport } from './routes/_layout/invite.$token'
+import { Route as LayoutQuizIdRouteImport } from './routes/_layout/quiz.$id'
 import { Route as LayoutQuizIdIndexRouteImport } from './routes/_layout/quiz.$id.index'
 import { Route as LayoutQuizIdQuestionsRouteImport } from './routes/_layout/quiz.$id.questions'
 
+const LayoutRoute = LayoutRouteImport.update({
+  id: '/_layout',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LayoutRoute = LayoutRouteImport.update({
-  id: '/_layout',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LayoutIndexRoute = LayoutIndexRouteImport.update({
@@ -39,34 +39,9 @@ const LayoutIndexRoute = LayoutIndexRouteImport.update({
   path: '/',
   getParentRoute: () => LayoutRoute,
 } as any)
-const LoginSuccessRoute = LoginSuccessRouteImport.update({
-  id: '/success',
-  path: '/success',
-  getParentRoute: () => LoginRoute,
-} as any)
-const LayoutSettingsRoute = LayoutSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => LayoutRoute,
-} as any)
-const LayoutQuizzesRoute = LayoutQuizzesRouteImport.update({
-  id: '/quizzes',
-  path: '/quizzes',
-  getParentRoute: () => LayoutRoute,
-} as any)
-const LayoutQuestionTypesNoRoute = LayoutQuestionTypesNoRouteImport.update({
-  id: '/question-types-no',
-  path: '/question-types-no',
-  getParentRoute: () => LayoutRoute,
-} as any)
-const LayoutQuestionTypesRoute = LayoutQuestionTypesRouteImport.update({
-  id: '/question-types',
-  path: '/question-types',
-  getParentRoute: () => LayoutRoute,
-} as any)
-const LayoutPrivacyPolicyNoRoute = LayoutPrivacyPolicyNoRouteImport.update({
-  id: '/privacy-policy-no',
-  path: '/privacy-policy-no',
+const LayoutCreateQuizRoute = LayoutCreateQuizRouteImport.update({
+  id: '/create-quiz',
+  path: '/create-quiz',
   getParentRoute: () => LayoutRoute,
 } as any)
 const LayoutPrivacyPolicyRoute = LayoutPrivacyPolicyRouteImport.update({
@@ -74,19 +49,44 @@ const LayoutPrivacyPolicyRoute = LayoutPrivacyPolicyRouteImport.update({
   path: '/privacy-policy',
   getParentRoute: () => LayoutRoute,
 } as any)
-const LayoutCreateQuizRoute = LayoutCreateQuizRouteImport.update({
-  id: '/create-quiz',
-  path: '/create-quiz',
+const LayoutPrivacyPolicyNoRoute = LayoutPrivacyPolicyNoRouteImport.update({
+  id: '/privacy-policy-no',
+  path: '/privacy-policy-no',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutQuestionTypesRoute = LayoutQuestionTypesRouteImport.update({
+  id: '/question-types',
+  path: '/question-types',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutQuestionTypesNoRoute = LayoutQuestionTypesNoRouteImport.update({
+  id: '/question-types-no',
+  path: '/question-types-no',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutQuizzesRoute = LayoutQuizzesRouteImport.update({
+  id: '/quizzes',
+  path: '/quizzes',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutSettingsRoute = LayoutSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LoginSuccessRoute = LoginSuccessRouteImport.update({
+  id: '/success',
+  path: '/success',
+  getParentRoute: () => LoginRoute,
+} as any)
+const LayoutInviteTokenRoute = LayoutInviteTokenRouteImport.update({
+  id: '/invite/$token',
+  path: '/invite/$token',
   getParentRoute: () => LayoutRoute,
 } as any)
 const LayoutQuizIdRoute = LayoutQuizIdRouteImport.update({
   id: '/quiz/$id',
   path: '/quiz/$id',
-  getParentRoute: () => LayoutRoute,
-} as any)
-const LayoutInviteTokenRoute = LayoutInviteTokenRouteImport.update({
-  id: '/invite/$token',
-  path: '/invite/$token',
   getParentRoute: () => LayoutRoute,
 } as any)
 const LayoutQuizIdIndexRoute = LayoutQuizIdIndexRouteImport.update({
@@ -207,18 +207,18 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/_layout': {
       id: '/_layout'
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof LayoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_layout/': {
@@ -228,46 +228,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutIndexRouteImport
       parentRoute: typeof LayoutRoute
     }
-    '/login/success': {
-      id: '/login/success'
-      path: '/success'
-      fullPath: '/login/success'
-      preLoaderRoute: typeof LoginSuccessRouteImport
-      parentRoute: typeof LoginRoute
-    }
-    '/_layout/settings': {
-      id: '/_layout/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof LayoutSettingsRouteImport
-      parentRoute: typeof LayoutRoute
-    }
-    '/_layout/quizzes': {
-      id: '/_layout/quizzes'
-      path: '/quizzes'
-      fullPath: '/quizzes'
-      preLoaderRoute: typeof LayoutQuizzesRouteImport
-      parentRoute: typeof LayoutRoute
-    }
-    '/_layout/question-types-no': {
-      id: '/_layout/question-types-no'
-      path: '/question-types-no'
-      fullPath: '/question-types-no'
-      preLoaderRoute: typeof LayoutQuestionTypesNoRouteImport
-      parentRoute: typeof LayoutRoute
-    }
-    '/_layout/question-types': {
-      id: '/_layout/question-types'
-      path: '/question-types'
-      fullPath: '/question-types'
-      preLoaderRoute: typeof LayoutQuestionTypesRouteImport
-      parentRoute: typeof LayoutRoute
-    }
-    '/_layout/privacy-policy-no': {
-      id: '/_layout/privacy-policy-no'
-      path: '/privacy-policy-no'
-      fullPath: '/privacy-policy-no'
-      preLoaderRoute: typeof LayoutPrivacyPolicyNoRouteImport
+    '/_layout/create-quiz': {
+      id: '/_layout/create-quiz'
+      path: '/create-quiz'
+      fullPath: '/create-quiz'
+      preLoaderRoute: typeof LayoutCreateQuizRouteImport
       parentRoute: typeof LayoutRoute
     }
     '/_layout/privacy-policy': {
@@ -277,11 +242,53 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutPrivacyPolicyRouteImport
       parentRoute: typeof LayoutRoute
     }
-    '/_layout/create-quiz': {
-      id: '/_layout/create-quiz'
-      path: '/create-quiz'
-      fullPath: '/create-quiz'
-      preLoaderRoute: typeof LayoutCreateQuizRouteImport
+    '/_layout/privacy-policy-no': {
+      id: '/_layout/privacy-policy-no'
+      path: '/privacy-policy-no'
+      fullPath: '/privacy-policy-no'
+      preLoaderRoute: typeof LayoutPrivacyPolicyNoRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/question-types': {
+      id: '/_layout/question-types'
+      path: '/question-types'
+      fullPath: '/question-types'
+      preLoaderRoute: typeof LayoutQuestionTypesRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/question-types-no': {
+      id: '/_layout/question-types-no'
+      path: '/question-types-no'
+      fullPath: '/question-types-no'
+      preLoaderRoute: typeof LayoutQuestionTypesNoRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/quizzes': {
+      id: '/_layout/quizzes'
+      path: '/quizzes'
+      fullPath: '/quizzes'
+      preLoaderRoute: typeof LayoutQuizzesRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/settings': {
+      id: '/_layout/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof LayoutSettingsRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/login/success': {
+      id: '/login/success'
+      path: '/success'
+      fullPath: '/login/success'
+      preLoaderRoute: typeof LoginSuccessRouteImport
+      parentRoute: typeof LoginRoute
+    }
+    '/_layout/invite/$token': {
+      id: '/_layout/invite/$token'
+      path: '/invite/$token'
+      fullPath: '/invite/$token'
+      preLoaderRoute: typeof LayoutInviteTokenRouteImport
       parentRoute: typeof LayoutRoute
     }
     '/_layout/quiz/$id': {
@@ -289,13 +296,6 @@ declare module '@tanstack/react-router' {
       path: '/quiz/$id'
       fullPath: '/quiz/$id'
       preLoaderRoute: typeof LayoutQuizIdRouteImport
-      parentRoute: typeof LayoutRoute
-    }
-    '/_layout/invite/$token': {
-      id: '/_layout/invite/$token'
-      path: '/invite/$token'
-      fullPath: '/invite/$token'
-      preLoaderRoute: typeof LayoutInviteTokenRouteImport
       parentRoute: typeof LayoutRoute
     }
     '/_layout/quiz/$id/': {

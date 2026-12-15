@@ -80,6 +80,9 @@ export const queryKeys = {
   // Canvas-related keys
   canvasCourses: () => ["canvas", "courses"] as const,
   canvasCourse: (id: string) => ["canvas", "course", id] as const,
+
+  // Backend configuration keys
+  llmStatus: () => ["utils", "llm-status"] as const,
 } as const
 
 /**

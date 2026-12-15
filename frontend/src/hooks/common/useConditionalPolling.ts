@@ -39,9 +39,9 @@ export function useConditionalPolling<T>(
   interval = 10000,
 ) {
   return (query: { state: { data?: T } }) => {
-    const data = query?.state?.data;
-    return shouldPoll(data) ? interval : false;
-  };
+    const data = query?.state?.data
+    return shouldPoll(data) ? interval : false
+  }
 }
 
 /**
@@ -68,40 +68,40 @@ export function useQuizStatusPolling() {
   return (query: { state: { data?: any; error?: Error | null } }) => {
     // Stop polling if there's an error (e.g., auth error)
     if (query?.state?.error) {
-      return false;
+      return false
     }
 
-    const data = query?.state?.data;
-    if (!data) return 2000; // Poll every 2 seconds when no data
+    const data = query?.state?.data
+    if (!data) return 2000 // Poll every 2 seconds when no data
 
-    const status = data.status;
-    if (!status) return 10000; // Default polling if no status
+    const status = data.status
+    if (!status) return 10000 // Default polling if no status
 
     // Different polling intervals based on status
     const activeStatuses = [
       "extracting_content",
       "generating_questions",
       "exporting_to_canvas",
-    ];
+    ]
 
     if (activeStatuses.includes(status)) {
-      return 10000; // Poll every 10 seconds for active processes
+      return 10000 // Poll every 10 seconds for active processes
     }
 
     if (
       status === "ready_for_review" ||
       status === "ready_for_review_partial"
     ) {
-      return false; // No polling for stable review states - user action required
+      return false // No polling for stable review states - user action required
     }
 
     // No polling for terminal states
     if (status === "published" || status === "failed") {
-      return false;
+      return false
     }
 
-    return 10000; // Default polling interval for other states
-  };
+    return 10000 // Default polling interval for other states
+  }
 }
 
 /**
@@ -126,16 +126,16 @@ export function useUserQuizzesPolling() {
   return (query: { state: { data?: any[]; error?: Error | null } }) => {
     // Stop polling if there's an error (e.g., auth error)
     if (query?.state?.error) {
-      return false;
+      return false
     }
 
-    const quizzes = query?.state?.data;
+    const quizzes = query?.state?.data
     if (!quizzes || !Array.isArray(quizzes)) {
-      return 2000; // Poll every 2 seconds when data is missing/loading
+      return 2000 // Poll every 2 seconds when data is missing/loading
     }
 
     if (quizzes.length === 0) {
-      return false; // Stop polling when no quizzes exist - no need to check for updates
+      return false // Stop polling when no quizzes exist - no need to check for updates
     }
 
     // Check if any quiz is in an active processing state
@@ -143,17 +143,17 @@ export function useUserQuizzesPolling() {
       "extracting_content",
       "generating_questions",
       "exporting_to_canvas",
-    ];
+    ]
 
     const hasActiveQuizzes = quizzes.some(
       (quiz) => quiz?.status && activeStatuses.includes(quiz.status),
-    );
+    )
 
     if (hasActiveQuizzes) {
-      return 10000; // Poll every 10 seconds if any quiz is actively processing
+      return 10000 // Poll every 10 seconds if any quiz is actively processing
     }
 
     // All quizzes are in stable/terminal states - stop polling to save resources
-    return false;
-  };
+    return false
+  }
 }

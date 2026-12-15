@@ -236,7 +236,7 @@ def test_dynamic_question_validation_mcq(test_llm_provider, test_template_manage
     from src.question.types import QuestionType
     from src.question.workflows.module_batch_workflow import ModuleBatchWorkflow
 
-    workflow = ModuleBatchWorkflow(
+    ModuleBatchWorkflow(
         llm_provider=test_llm_provider,
         template_manager=test_template_manager,
     )
@@ -267,7 +267,7 @@ def test_dynamic_question_validation_fib(test_llm_provider, test_template_manage
     from src.question.types import QuestionType
     from src.question.workflows.module_batch_workflow import ModuleBatchWorkflow
 
-    workflow = ModuleBatchWorkflow(
+    ModuleBatchWorkflow(
         llm_provider=test_llm_provider,
         template_manager=test_template_manager,
     )
@@ -304,7 +304,7 @@ def test_dynamic_question_validation_invalid_data(
     from src.question.types import QuestionType
     from src.question.workflows.module_batch_workflow import ModuleBatchWorkflow
 
-    workflow = ModuleBatchWorkflow(
+    ModuleBatchWorkflow(
         llm_provider=test_llm_provider,
         template_manager=test_template_manager,
     )
@@ -1789,7 +1789,6 @@ def test_workflow_initialization_with_difficulty(
     test_llm_provider, test_template_manager
 ):
     """Test workflow initialization with difficulty parameter."""
-    from src.question.types import QuestionDifficulty
     from src.question.workflows.module_batch_workflow import ModuleBatchWorkflow
 
     workflow = ModuleBatchWorkflow(

@@ -1,4 +1,4 @@
-import type { ApiError } from "@/client"
+import type { ApiError } from "@/lib/api"
 import { extractErrorDetails } from "@/lib/utils"
 import { useCustomToast } from "./useCustomToast"
 

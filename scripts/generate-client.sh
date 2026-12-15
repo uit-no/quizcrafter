@@ -1,12 +1,11 @@
 #! /usr/bin/env bash
 
+# Regenerate the frontend API client (frontend/src/client) from the backend's
+# OpenAPI spec. Needs the backend running (docker compose watch) on :8000.
+
 set -e
 set -x
 
-cd backend
-python -c "import src.main; import json; print(json.dumps(src.main.app.openapi()))" > ../openapi.json
-cd ..
-mv openapi.json frontend/
+curl -fsS "${BACKEND_URL:-http://localhost:8000}/openapi.json" -o frontend/openapi.json
 cd frontend
 npm run generate-client
-npx biome format --write ./src/client

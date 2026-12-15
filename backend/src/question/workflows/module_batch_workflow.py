@@ -6,7 +6,7 @@ from typing import Any
 from uuid import UUID
 
 from langgraph.graph import END, START, StateGraph
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.config import get_logger, settings
 from src.database import get_async_session
@@ -77,10 +77,7 @@ class ModuleBatchState(BaseModel):
     # Metadata
     workflow_metadata: dict[str, Any] = Field(default_factory=dict)
 
-    class Config:
-        """Pydantic configuration."""
-
-        arbitrary_types_allowed = True
+    model_config = ConfigDict(arbitrary_types_allowed=True)
 
 
 class ModuleBatchWorkflow:

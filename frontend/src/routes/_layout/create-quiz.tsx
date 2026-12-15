@@ -18,12 +18,14 @@ import {
   QuizService,
   type QuizTone,
 } from "@/client"
+import { LlmFallbackNotice } from "@/components/Common"
 import { CourseSelectionStep } from "@/components/QuizCreation/CourseSelectionStep"
 import { ModuleQuestionSelectionStep } from "@/components/QuizCreation/ModuleQuestionSelectionStep"
 import { ModuleSelectionStep } from "@/components/QuizCreation/ModuleSelectionStep"
 import { QuizSettingsStep } from "@/components/QuizCreation/QuizSettingsStep"
 import { useCustomToast, useErrorHandler } from "@/hooks/common"
 import { QUIZ_LANGUAGES, QUIZ_TONES } from "@/lib/constants"
+import { validateModuleBatches } from "@/lib/utils"
 
 export const Route = createFileRoute("/_layout/create-quiz")({
   component: CreateQuiz,
@@ -89,18 +91,18 @@ function CreateQuiz() {
       const moduleQuestions = { ...formData.moduleQuestions }
 
       // Initialize empty arrays for newly selected modules
-      Object.keys(modules).forEach((moduleId) => {
+      for (const moduleId of Object.keys(modules)) {
         if (!moduleQuestions[moduleId]) {
           moduleQuestions[moduleId] = []
         }
-      })
+      }
 
       // Remove deselected modules
-      Object.keys(moduleQuestions).forEach((moduleId) => {
+      for (const moduleId of Object.keys(moduleQuestions)) {
         if (!modules[moduleId]) {
           delete moduleQuestions[moduleId]
         }
-      })
+      }
 
       updateFormData({
         selectedModules: modules,
@@ -149,7 +151,7 @@ function CreateQuiz() {
       // Transform data to new backend format
       const selectedModulesWithBatches = Object.entries(
         formData.selectedModules,
-      ).reduce((acc, [moduleId, moduleName]) => {
+      ).reduce<Record<string, any>>((acc, [moduleId, moduleName]) => {
         // Check if this is a manual module
         const isManual = moduleId.startsWith("manual_")
 
@@ -174,10 +176,8 @@ function CreateQuiz() {
           }
         }
 
-        return {
-          ...acc,
-          [moduleId]: moduleData,
-        }
+        acc[moduleId] = moduleData
+        return acc
       }, {})
 
       const quizData = {
@@ -190,8 +190,8 @@ function CreateQuiz() {
         custom_instructions: formData.customInstructions || null,
       }
 
-      const response = await QuizService.createNewQuiz({
-        requestBody: quizData,
+      const { data: response } = await QuizService.createNewQuiz({
+        body: quizData,
       })
 
       if (response) {
@@ -304,10 +304,9 @@ function CreateQuiz() {
             // Each module must have at least one batch
             if (batches.length === 0) return false
 
-            // All batches must have valid counts
-            return batches.every(
-              (batch) => batch.count >= 1 && batch.count <= 20,
-            )
+            // Same rules the backend enforces: batch limit, valid counts and
+            // no duplicate question type + difficulty combinations
+            return validateModuleBatches(batches).length === 0
           },
         )
 
@@ -339,6 +338,8 @@ function CreateQuiz() {
             })}
           </Text>
         </Box>
+
+        <LlmFallbackNotice />
 
         {/* Progress Bar */}
         <Progress.Root

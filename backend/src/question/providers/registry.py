@@ -140,6 +140,41 @@ class LLMProviderRegistry:
 
         return provider in self._provider_classes
 
+    def is_mock_fallback_active(self) -> bool:
+        """
+        Check whether question generation falls back to the mock provider.
+
+        The fallback only applies in the local development environment, when
+        the OpenAI provider is not registered (no Azure OpenAI credentials).
+        Other environments never fall back, so missing credentials still fail
+        loudly instead of producing placeholder questions.
+        """
+        from src.config import settings
+
+        return (
+            settings.ENVIRONMENT == "local"
+            and not self.is_registered(LLMProvider.OPENAI)
+            and self.is_registered(LLMProvider.MOCK)
+        )
+
+    def resolve_generation_provider(self) -> LLMProvider:
+        """
+        Get the provider to use for question generation.
+
+        Returns:
+            LLMProvider.MOCK when the local development fallback is active,
+            otherwise LLMProvider.OPENAI.
+        """
+        if self.is_mock_fallback_active():
+            logger.warning(
+                "llm_mock_fallback_active",
+                reason="OpenAI provider not registered (Azure OpenAI credentials missing)",
+                provider=LLMProvider.MOCK.value,
+            )
+            return LLMProvider.MOCK
+
+        return LLMProvider.OPENAI
+
     def get_default_configuration(
         self, provider: LLMProvider
     ) -> LLMConfiguration | None:

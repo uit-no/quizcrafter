@@ -16,20 +16,16 @@ Basic CRUD, validation, and workflows are covered by the refactored test files:
 """
 
 import uuid
-from datetime import datetime, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from sqlmodel import Session
 
 from tests.conftest import create_user_in_async_session
-from tests.factories import QuizFactory, UserFactory
 from tests.test_data import (
     DEFAULT_EXTRACTED_CONTENT,
-    DEFAULT_QUIZ_CONFIG,
     DEFAULT_SELECTED_MODULES,
     get_unique_quiz_config,
-    get_unique_user_data,
 )
 
 
@@ -161,8 +157,8 @@ async def test_get_question_counts(async_session):
 
     # Mock Question import and query
     with (
-        patch("src.quiz.service.select") as mock_select,
-        patch("src.quiz.service.func") as mock_func,
+        patch("src.quiz.service.select"),
+        patch("src.quiz.service.func"),
     ):
         # Mock the query result
         mock_result = MagicMock()
@@ -176,7 +172,7 @@ async def test_get_question_counts(async_session):
 
 def test_quiz_lifecycle_creation_to_deletion(session: Session):
     """Test complete quiz lifecycle from creation to soft deletion."""
-    from src.quiz.service import create_quiz, delete_quiz, get_quiz_by_id
+    from src.quiz.service import delete_quiz, get_quiz_by_id
     from tests.conftest import create_quiz_in_session
 
     quiz = create_quiz_in_session(session)
@@ -1321,7 +1317,7 @@ def test_create_quiz_manual_module_validation_missing_fields(session: Session):
     from src.quiz.schemas import ModuleSelection, QuizCreate
     from tests.conftest import create_user_in_session
 
-    user = create_user_in_session(session)
+    create_user_in_session(session)
 
     # This should fail - manual modules with source_type="manual" must have content and word_count
     with pytest.raises(ValidationError) as exc_info:

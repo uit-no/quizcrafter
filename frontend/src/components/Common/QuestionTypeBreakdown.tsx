@@ -52,11 +52,11 @@ export const QuestionTypeBreakdown = memo(function QuestionTypeBreakdown({
     // Show aggregated counts across all modules
     const aggregatedTypes: Record<string, number> = {}
 
-    moduleEntries.forEach(([_, moduleTypes]) => {
-      Object.entries(moduleTypes).forEach(([type, count]) => {
+    for (const [, moduleTypes] of moduleEntries) {
+      for (const [type, count] of Object.entries(moduleTypes)) {
         aggregatedTypes[type] = (aggregatedTypes[type] || 0) + count
-      })
-    })
+      }
+    }
 
     return (
       <>

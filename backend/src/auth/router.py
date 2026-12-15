@@ -15,6 +15,11 @@ from src.config import get_logger, settings
 from src.database import SessionDep
 from src.middleware import add_user_to_logs
 
+from .constants import (
+    OAUTH_STATE_COOKIE,
+    OAUTH_STATE_COOKIE_MAX_AGE,
+    OAUTH_STATE_COOKIE_PATH,
+)
 from .dependencies import CurrentUser
 from .schemas import UserCreate, UserPublic, UserUpdateMe
 from .service import (
@@ -24,7 +29,7 @@ from .service import (
     get_user_by_canvas_id,
     update_user_tokens,
 )
-from .utils import create_access_token
+from .utils import create_access_token, verify_oauth_state
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -42,7 +47,8 @@ async def login_canvas() -> RedirectResponse:
     and redirects the user to Canvas for authentication.
 
     **Flow:**
-    1. Generates a secure random state parameter for CSRF protection
+    1. Generates a secure random state parameter for CSRF protection and stores
+       it in a short-lived HttpOnly cookie, checked again in the callback
     2. Validates the Canvas base URL configuration
     3. Constructs OAuth2 authorization URL with required parameters
     4. Redirects user to Canvas login page
@@ -57,7 +63,6 @@ async def login_canvas() -> RedirectResponse:
         GET /auth/login/canvas
         -> Redirects to: https://canvas.example.com/login/oauth2/auth?client_id=...&state=...
     """
-    # TODO: Store state in session/cache for CSRF validation
     try:
         state = secrets.token_urlsafe(32)
 
@@ -79,12 +84,22 @@ async def login_canvas() -> RedirectResponse:
 
         logger.info(
             "canvas_oauth_initiated",
-            state=state,
             canvas_base_url=canvas_base_url,
             redirect_uri=str(settings.CANVAS_REDIRECT_URI),
         )
 
-        return RedirectResponse(url=auth_url)
+        response = RedirectResponse(url=auth_url)
+        # Bind the state to this browser; the callback compares the two.
+        response.set_cookie(
+            OAUTH_STATE_COOKIE,
+            state,
+            max_age=OAUTH_STATE_COOKIE_MAX_AGE,
+            path=OAUTH_STATE_COOKIE_PATH,
+            httponly=True,
+            secure=settings.ENVIRONMENT != "local",
+            samesite="lax",
+        )
+        return response
     except ValueError as e:
         logger.error(
             "canvas_oauth_init_failed",
@@ -108,7 +123,7 @@ async def auth_canvas(session: SessionDep, request: Request) -> RedirectResponse
 
     **Query Parameters:**
         code (str): Authorization code from Canvas OAuth2 flow
-        state (str): State parameter for CSRF protection (currently not validated)
+        state (str): State parameter for CSRF protection, must match the state cookie
 
     **Flow:**
     1. Extracts authorization code from callback URL
@@ -127,14 +142,18 @@ async def auth_canvas(session: SessionDep, request: Request) -> RedirectResponse
 
     **Example:**
         GET /auth/callback/canvas?code=abc123&state=xyz789
-        -> Redirects to: http://localhost:5173/login/success?token=jwt_token
+        -> Redirects to: http://localhost:5173/login/success#token=jwt_token
 
     **Error Handling:**
         On any error, redirects to frontend login page with error message
     """
     try:
         code = request.query_params.get("code")
-        # state = request.query_params.get("state")
+        state = request.query_params.get("state")
+
+        # Reject callbacks this browser did not start (login CSRF)
+        if not verify_oauth_state(state, request.cookies.get(OAUTH_STATE_COOKIE)):
+            raise HTTPException(status_code=400, detail="Invalid OAuth state")
 
         if not code:
             raise HTTPException(
@@ -247,7 +266,9 @@ async def auth_canvas(session: SessionDep, request: Request) -> RedirectResponse
             subject=str(user.id), expires_delta=access_token_expires
         )
 
-        redirect_url = f"{settings.FRONTEND_HOST}/login/success?token={access_token}"
+        # The token goes in the URL fragment, which browsers never send to a
+        # server, so it stays out of access logs and Referer headers.
+        redirect_url = f"{settings.FRONTEND_HOST}/login/success#token={access_token}"
 
         logger.info(
             "canvas_oauth_completed_successfully",
@@ -256,7 +277,9 @@ async def auth_canvas(session: SessionDep, request: Request) -> RedirectResponse
             redirect_url=settings.FRONTEND_HOST,
         )
 
-        return RedirectResponse(url=redirect_url)
+        success_redirect = RedirectResponse(url=redirect_url)
+        success_redirect.delete_cookie(OAUTH_STATE_COOKIE, path=OAUTH_STATE_COOKIE_PATH)
+        return success_redirect
 
     except Exception as e:
         logger.error(
@@ -267,7 +290,9 @@ async def auth_canvas(session: SessionDep, request: Request) -> RedirectResponse
         )
         error_message = f"Canvas authentication failed: {str(e)}"
         redirect_url = f"{settings.FRONTEND_HOST}/login?error={error_message}"
-        return RedirectResponse(url=redirect_url)
+        error_redirect = RedirectResponse(url=redirect_url)
+        error_redirect.delete_cookie(OAUTH_STATE_COOKIE, path=OAUTH_STATE_COOKIE_PATH)
+        return error_redirect
 
 
 @router.delete("/logout")

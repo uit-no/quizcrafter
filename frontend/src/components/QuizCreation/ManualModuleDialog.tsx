@@ -2,7 +2,7 @@ import { Button, HStack, Input, Text, VStack } from "@chakra-ui/react"
 import { memo, useCallback, useState } from "react"
 import { useTranslation } from "react-i18next"
 
-import { ApiError, QuizService } from "@/client"
+import { QuizService } from "@/client"
 import {
   DialogBody,
   DialogCloseTrigger,
@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { useCustomToast } from "@/hooks/common"
+import { ApiError } from "@/lib/api"
 import { ContentPreview } from "./ContentPreview"
 import { FileUploadZone } from "./FileUploadZone"
 import { TextContentEditor } from "./TextContentEditor"
@@ -158,8 +159,8 @@ export const ManualModuleDialog = memo(function ManualModuleDialog({
       }
 
       // Use the generated OpenAPI client with proper authentication
-      const result = await QuizService.uploadManualModule({
-        formData,
+      const { data: result } = await QuizService.uploadManualModule({
+        body: formData,
       })
 
       setPreviewData({

@@ -71,7 +71,12 @@ export function ModuleSelectionStep({
     isFetching,
   } = useQuery({
     queryKey: ["canvas-modules", courseId],
-    queryFn: () => CanvasService.getCourseModules({ courseId }),
+    queryFn: async () =>
+      (
+        await CanvasService.getCourseModules({
+          path: { course_id: courseId },
+        })
+      ).data,
     retry: 1,
     retryDelay: 1000,
     staleTime: 30000,

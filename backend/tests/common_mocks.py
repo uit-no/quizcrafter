@@ -4,21 +4,22 @@ This module provides reusable mock contexts and utilities to reduce duplication
 across test files and standardize external service mocking.
 """
 
+from collections.abc import Generator
 from contextlib import contextmanager
-from typing import Any, Dict, Generator, List, Optional
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 
 @contextmanager
 def mock_canvas_api(
-    courses: Optional[List[Dict[str, Any]]] = None,
-    modules: Optional[List[Dict[str, Any]]] = None,
-    module_items: Optional[List[Dict[str, Any]]] = None,
-    page_content: Optional[Dict[str, Any]] = None,
-    file_info: Optional[Dict[str, Any]] = None,
-    file_content: Optional[bytes] = None,
-    quiz_response: Optional[Dict[str, Any]] = None,
-    quiz_items_response: Optional[List[Dict[str, Any]]] = None,
+    courses: list[dict[str, Any]] | None = None,
+    modules: list[dict[str, Any]] | None = None,
+    module_items: list[dict[str, Any]] | None = None,
+    page_content: dict[str, Any] | None = None,
+    file_info: dict[str, Any] | None = None,
+    file_content: bytes | None = None,
+    quiz_response: dict[str, Any] | None = None,
+    quiz_items_response: list[dict[str, Any]] | None = None,
     should_fail: bool = False,
     status_code: int = 200,
 ) -> Generator[MagicMock, None, None]:
@@ -171,8 +172,8 @@ def mock_canvas_api(
 
 @contextmanager
 def mock_openai_api(
-    response_content: Optional[str] = None,
-    usage: Optional[Dict[str, int]] = None,
+    response_content: str | None = None,
+    usage: dict[str, int] | None = None,
     should_fail: bool = False,
     error_type: str = "generic",
 ) -> Generator[MagicMock, None, None]:
@@ -250,7 +251,7 @@ def mock_auth_tokens(
 def mock_time(
     start_time: float = 1000.0,
     end_time: float = 1002.5,
-    fixed_time: Optional[float] = None,
+    fixed_time: float | None = None,
 ) -> Generator[MagicMock, None, None]:
     """Mock time.time() for consistent timing tests.
 
@@ -275,9 +276,9 @@ def mock_time(
 
 @contextmanager
 def mock_database_operations(
-    query_results: Optional[List[Any]] = None,
-    scalar_result: Optional[Any] = None,
-    execute_result: Optional[Any] = None,
+    query_results: list[Any] | None = None,
+    scalar_result: Any | None = None,
+    execute_result: Any | None = None,
 ) -> Generator[MagicMock, None, None]:
     """Mock database session operations.
 
@@ -316,7 +317,7 @@ def mock_database_operations(
 
 @contextmanager
 def mock_content_extraction(
-    extracted_content: Optional[Dict[str, Any]] = None,
+    extracted_content: dict[str, Any] | None = None,
     should_fail: bool = False,
 ) -> Generator[tuple, None, None]:
     """Mock content extraction workflow components.
@@ -357,8 +358,8 @@ def mock_content_extraction(
 
 @contextmanager
 def mock_question_generation(
-    generated_questions: Optional[Dict[str, List[str]]] = None,
-    batch_status: Optional[Dict[str, List[str]]] = None,
+    generated_questions: dict[str, list[str]] | None = None,
+    batch_status: dict[str, list[str]] | None = None,
     should_fail: bool = False,
 ) -> Generator[MagicMock, None, None]:
     """Mock question generation service.
@@ -401,7 +402,7 @@ def mock_question_generation(
 
 def create_mock_quiz_response(
     quiz_id: str = "quiz_123", title: str = "Test Quiz"
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Create a standard Canvas quiz response."""
     return {
         "id": quiz_id,
@@ -413,7 +414,7 @@ def create_mock_quiz_response(
 
 def create_mock_user_response(
     canvas_id: int = 12345, name: str = "Test User"
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Create a standard Canvas user response."""
     return {
         "id": canvas_id,
@@ -425,7 +426,7 @@ def create_mock_user_response(
 
 def create_mock_course_response(
     course_id: int = 123, name: str = "Test Course"
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Create a standard Canvas course response."""
     return {
         "id": course_id,
@@ -438,7 +439,7 @@ def create_mock_course_response(
 
 def create_mock_module_response(
     module_id: int = 456, name: str = "Test Module"
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Create a standard Canvas module response."""
     return {
         "id": module_id,

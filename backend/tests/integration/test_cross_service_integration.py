@@ -1,19 +1,12 @@
 """Cross-service integration tests for complex scenarios."""
 
-import uuid
 from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 from sqlmodel import Session
 
-from tests.common_mocks import (
-    mock_content_extraction,
-    mock_database_operations,
-    mock_openai_api,
-)
 from tests.conftest import create_user_in_session
 from tests.test_data import (
-    DEFAULT_EXTRACTED_CONTENT,
     DEFAULT_SELECTED_MODULES,
     SAMPLE_QUESTIONS_BATCH,
     get_unique_course_data,
@@ -27,13 +20,10 @@ async def test_concurrent_quiz_operations_isolation(session: Session, caplog):
     """Test multiple concurrent quiz operations with proper isolation."""
     import asyncio
 
-    from src.question.types import QuestionDifficulty, QuestionType
     from src.quiz.orchestrator.content_extraction import (
         _execute_content_extraction_workflow,
     )
     from src.quiz.schemas import (
-        ModuleSelection,
-        QuestionBatch,
         QuizCreate,
         QuizLanguage,
     )

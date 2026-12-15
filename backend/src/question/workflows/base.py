@@ -5,7 +5,7 @@ from typing import Any, TypedDict
 from uuid import UUID
 
 from langgraph.graph import StateGraph
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.config import get_logger
 
@@ -40,6 +40,11 @@ class WorkflowState(TypedDict):
     workflow_metadata: dict[str, Any]
 
 
+# All four StateGraph type parameters are spelled out: mypy cannot resolve
+# LangGraph's InputT/OutputT defaults, which refer to StateT.
+WorkflowGraph = StateGraph[WorkflowState, None, WorkflowState, WorkflowState]
+
+
 class ContentChunk(BaseModel):
     """A chunk of content for question generation."""
 
@@ -71,10 +76,7 @@ class WorkflowConfiguration(BaseModel):
     # Question type specific settings
     type_specific_settings: dict[str, Any] = Field(default_factory=dict)
 
-    class Config:
-        """Pydantic configuration."""
-
-        extra = "forbid"
+    model_config = ConfigDict(extra="forbid")
 
 
 class BaseQuestionWorkflow(ABC):
@@ -89,7 +91,7 @@ class BaseQuestionWorkflow(ABC):
         self.question_type = question_type
         self.configuration = configuration
         self.template_manager = template_manager
-        self._workflow: StateGraph | None = None
+        self._workflow: WorkflowGraph | None = None
 
     @property
     @abstractmethod
@@ -98,7 +100,7 @@ class BaseQuestionWorkflow(ABC):
         pass
 
     @abstractmethod
-    def build_workflow(self) -> StateGraph:
+    def build_workflow(self) -> WorkflowGraph:
         """
         Build the LangGraph workflow for this question type.
 
@@ -159,7 +161,7 @@ class BaseQuestionWorkflow(ABC):
         """
         pass
 
-    def get_workflow(self) -> StateGraph:
+    def get_workflow(self) -> WorkflowGraph:
         """
         Get the compiled workflow.
 

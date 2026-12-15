@@ -26,7 +26,10 @@ export const mcqSchema = z.object({
   optionC: nonEmptyString,
   optionD: nonEmptyString,
   correctAnswer: z.enum(["A", "B", "C", "D"], {
-    required_error: "Please select the correct answer",
+    error: (issue) =>
+      issue.input === undefined
+        ? "Please select the correct answer"
+        : undefined,
   }),
   explanation: optionalString,
 })
@@ -411,7 +414,10 @@ export type CategorizationFormDataInferred = z.infer<
 export const trueFalseSchema = z.object({
   questionText: nonEmptyString,
   correctAnswer: z.boolean({
-    required_error: "Please select the correct answer",
+    error: (issue) =>
+      issue.input === undefined
+        ? "Please select the correct answer"
+        : undefined,
   }),
   explanation: optionalString,
 })

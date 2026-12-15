@@ -5,7 +5,6 @@ import { useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 import { LuPencil } from "react-icons/lu"
 
-import type { ApiError } from "@/client"
 import { QuizService } from "@/client"
 import { FormField } from "@/components/forms"
 import {
@@ -20,6 +19,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { useCustomToast, useErrorHandler } from "@/hooks/common"
+import type { ApiError } from "@/lib/api"
 import { queryKeys } from "@/lib/queryConfig"
 
 interface EditQuizTitleDialogProps {
@@ -51,11 +51,13 @@ const EditQuizTitleDialog = ({
   })
 
   const mutation = useMutation({
-    mutationFn: (data: FormData) =>
-      QuizService.updateQuizEndpoint({
-        quizId,
-        requestBody: { title: data.title },
-      }),
+    mutationFn: async (data: FormData) =>
+      (
+        await QuizService.updateQuizEndpoint({
+          path: { quiz_id: quizId },
+          body: { title: data.title },
+        })
+      ).data,
     onSuccess: () => {
       showSuccessToast(t("editTitle.success"))
       setIsOpen(false)

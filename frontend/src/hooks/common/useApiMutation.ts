@@ -83,9 +83,9 @@ export function useApiMutation<TData, TVariables>(
 
       // Invalidate queries if specified
       if (invalidateQueries.length > 0) {
-        invalidateQueries.forEach((queryKey) => {
+        for (const queryKey of invalidateQueries) {
           queryClient.invalidateQueries({ queryKey })
-        })
+        }
       }
 
       // Call custom onSuccess handler

@@ -4,6 +4,7 @@ export * from "./EmptyState"
 export * from "./ErrorState"
 export * from "./SessionExpiredState"
 export * from "./PageHeader"
+export * from "./LlmFallbackNotice"
 
 // Quiz display components
 export * from "./QuizTable"

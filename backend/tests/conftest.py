@@ -1,6 +1,5 @@
 """Pytest configuration and fixtures for the test suite."""
 
-import asyncio
 import os
 from collections.abc import AsyncGenerator, Generator
 from typing import Any
@@ -18,6 +17,7 @@ os.environ["ENVIRONMENT"] = "test"
 from src.auth.models import User
 from src.database import get_session_dep
 from src.main import app
+from src.quiz.models import Quiz
 from tests.database import (
     create_test_database,
     drop_test_database,
@@ -29,8 +29,6 @@ from tests.factories import QuestionFactory, QuizFactory, UserFactory
 from tests.test_data import (
     DEFAULT_CANVAS_COURSE,
     DEFAULT_CANVAS_MODULES,
-    DEFAULT_QUIZ_CONFIG,
-    DEFAULT_USER_DATA,
     get_unique_quiz_config,
     get_unique_user_data,
 )
@@ -262,7 +260,7 @@ def create_user_in_session(session: Session, **kwargs) -> User:
     return user
 
 
-def create_quiz_in_session(session: Session, owner: User = None, **kwargs) -> "Quiz":
+def create_quiz_in_session(session: Session, owner: User = None, **kwargs) -> Quiz:
     """Helper to create a quiz properly in the given session."""
     if owner is None:
         owner = create_user_in_session(session)

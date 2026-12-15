@@ -48,9 +48,10 @@ export function QuestionGenerationTrigger({
         throw new Error("Quiz ID is required")
       }
 
-      return await QuizService.triggerQuestionGeneration({
-        quizId: quiz.id,
+      const response = await QuizService.triggerQuestionGeneration({
+        path: { quiz_id: quiz.id },
       })
+      return response.data
     },
     onSuccess: (response) => {
       const successMessage =

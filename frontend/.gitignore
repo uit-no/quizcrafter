@@ -23,8 +23,10 @@ openapi.json
 *.njsproj
 *.sln
 *.sw?
-/test-results/
+/test-results/*
+!/test-results/.gitkeep
 /playwright-report/
-/blob-report/
+/blob-report/*
+!/blob-report/.gitkeep
 /playwright/.cache/
 /playwright/.auth/

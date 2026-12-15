@@ -164,15 +164,16 @@ export function RegenerateBatchButton({
 
   const regenerateMutation = useMutation({
     mutationFn: async () => {
-      return await QuizService.regenerateSingleBatch({
-        quizId,
-        requestBody: {
+      const response = await QuizService.regenerateSingleBatch({
+        path: { quiz_id: quizId },
+        body: {
           module_id: moduleId,
           question_type: batch.questionType as QuestionType,
           count: batch.count,
           difficulty: batch.difficulty as QuestionDifficulty,
         },
       })
+      return response.data
     },
     onSuccess: () => {
       showSuccessToast(t("batchRegeneration.started"))

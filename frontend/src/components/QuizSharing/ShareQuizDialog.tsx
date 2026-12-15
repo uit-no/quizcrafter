@@ -43,16 +43,23 @@ export function ShareQuizDialog({ quizId, quizTitle }: ShareQuizDialogProps) {
 
   const { data, isLoading, error } = useQuery({
     queryKey: queryKeys.quizCollaborators(quizId),
-    queryFn: () => QuizSharingService.listCollaborators({ quizId }),
+    queryFn: async () =>
+      (
+        await QuizSharingService.listCollaborators({
+          path: { quiz_id: quizId },
+        })
+      ).data,
     enabled: isOpen,
   })
 
   const createInviteMutation = useMutation({
-    mutationFn: () =>
-      QuizSharingService.createInvite({
-        quizId,
-        requestBody: { expires_in_days: 7, max_uses: null },
-      }),
+    mutationFn: async () =>
+      (
+        await QuizSharingService.createInvite({
+          path: { quiz_id: quizId },
+          body: { expires_in_days: 7, max_uses: null },
+        })
+      ).data,
     onSuccess: (newInvite) => {
       toaster.create({ title: t("sharing.inviteCreated"), type: "success" })
       queryClient.invalidateQueries({
@@ -80,7 +87,9 @@ export function ShareQuizDialog({ quizId, quizTitle }: ShareQuizDialogProps) {
 
   const revokeInviteMutation = useMutation({
     mutationFn: (inviteId: string) =>
-      QuizSharingService.revokeInviteEndpoint({ quizId, inviteId }),
+      QuizSharingService.revokeInviteEndpoint({
+        path: { quiz_id: quizId, invite_id: inviteId },
+      }),
     onSuccess: () => {
       toaster.create({ title: t("sharing.inviteRevoked"), type: "success" })
       queryClient.invalidateQueries({
@@ -94,7 +103,9 @@ export function ShareQuizDialog({ quizId, quizTitle }: ShareQuizDialogProps) {
 
   const removeCollaboratorMutation = useMutation({
     mutationFn: (collaboratorId: string) =>
-      QuizSharingService.removeCollaboratorEndpoint({ quizId, collaboratorId }),
+      QuizSharingService.removeCollaboratorEndpoint({
+        path: { quiz_id: quizId, collaborator_id: collaboratorId },
+      }),
     onSuccess: () => {
       toaster.create({
         title: t("sharing.collaboratorRemoved"),

@@ -60,6 +60,9 @@ services:
       - "8000:8000"
     build:
       context: ./backend
+      args:
+        # Dev image includes test and lint tools (pytest, coverage, mypy, ruff)
+        INSTALL_DEV: "true"
     # command: sleep infinity # Infinite loop to keep container alive doing nothing
     command:
       - fastapi
@@ -74,11 +77,16 @@ services:
           ignore:
             - ./backend/.venv
             - .venv
+            # Bind-mounted below
+            - tests/
+            - htmlcov/
         - path: ./backend/pyproject.toml
           action: rebuild
     # TODO: remove once coverage is done locally
     volumes:
       - ./backend/htmlcov:/app/htmlcov
+      # Tests are not part of the image; mount them so scripts/tests-start.sh works
+      - ./backend/tests:/app/tests
     environment:
       SMTP_HOST: "mailcatcher"
       SMTP_PORT: "1025"

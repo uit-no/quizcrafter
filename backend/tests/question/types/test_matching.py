@@ -765,7 +765,7 @@ def test_matching_question_type_format_for_canvas_hybrid_ids_six_pairs():
         elif uuid_pattern.match(question_id):
             uuid_count += 1
         else:
-            assert False, f"ID {question_id} is neither 5-digit nor UUID format"
+            pytest.fail(f"ID {question_id} is neither 5-digit nor UUID format")
 
     # Should have exactly 4 five-digit IDs and 2 UUIDs
     assert five_digit_count == 4, f"Expected 4 five-digit IDs, got {five_digit_count}"

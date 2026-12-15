@@ -35,11 +35,13 @@ function AcceptInvitePage() {
     error,
   } = useQuery({
     queryKey: ["invite", token],
-    queryFn: () => QuizSharingService.getInviteInfo({ token }),
+    queryFn: async () =>
+      (await QuizSharingService.getInviteInfo({ path: { token } })).data,
   })
 
   const acceptMutation = useMutation({
-    mutationFn: () => QuizSharingService.acceptInvite({ token }),
+    mutationFn: async () =>
+      (await QuizSharingService.acceptInvite({ path: { token } })).data,
     onSuccess: (data) => {
       toaster.create({
         title: t("sharing.invite.acceptSuccess"),

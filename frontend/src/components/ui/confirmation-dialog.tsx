@@ -4,7 +4,6 @@ import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 
-import type { ApiError } from "@/client"
 import {
   DialogActionTrigger,
   DialogBody,
@@ -17,6 +16,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { useCustomToast, useErrorHandler } from "@/hooks/common"
+import type { ApiError } from "@/lib/api"
 
 interface ConfirmationDialogProps {
   triggerButtonText: string
@@ -63,9 +63,9 @@ const ConfirmationDialog = ({
       setIsOpen(false)
 
       // Invalidate specified queries
-      invalidateQueries.forEach((queryKey) => {
+      for (const queryKey of invalidateQueries) {
         queryClient.invalidateQueries({ queryKey })
-      })
+      }
 
       // Call custom onSuccess handler
       onSuccess?.()

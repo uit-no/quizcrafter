@@ -696,6 +696,7 @@ az webapp config set \
 
 > **Key notes:**
 > - `WEBSITES_PORT=80` — nginx listens on port 80.
+> - nginx sends security headers (Content-Security-Policy, X-Frame-Options, …). The CSP's `connect-src` allows the origin of the `VITE_API_URL` the image was built with, so the frontend can only call that backend.
 > - `appCommandLine` must be cleared via `az resource update` — the `--startup-file ""` flag on `az webapp config set` does not clear it.
 > - SPA routing is handled by nginx's `try_files $uri /index.html =404;` directive. No PM2 needed.
 

@@ -1,5 +1,13 @@
-import type { QuestionBatch, Quiz } from "@/client/types.gen"
+import type {
+  QuestionBatch,
+  QuestionDifficulty,
+  QuestionType,
+  Quiz,
+} from "@/client/types.gen"
 import {
+  QUESTION_BATCH_DEFAULTS,
+  QUESTION_DIFFICULTIES,
+  QUESTION_TYPES,
   QUESTION_TYPE_LABELS,
   QUIZ_STATUS,
   VALIDATION_RULES,
@@ -287,13 +295,13 @@ export function getQuizQuestionTypes(quiz: Quiz): string[] {
 
   const types = new Set<string>()
 
-  Object.values(quiz.selected_modules).forEach((module: any) => {
+  for (const module of Object.values(quiz.selected_modules) as any[]) {
     if (module.question_batches) {
-      module.question_batches.forEach((batch: QuestionBatch) => {
+      for (const batch of module.question_batches as QuestionBatch[]) {
         types.add(batch.question_type)
-      })
+      }
     }
-  })
+  }
 
   return Array.from(types)
 }
@@ -309,18 +317,18 @@ export function getModuleQuestionTypeBreakdown(
 
   const breakdown: Record<string, Record<string, number>> = {}
 
-  Object.entries(quiz.selected_modules).forEach(
-    ([moduleId, module]: [string, any]) => {
-      breakdown[moduleId] = {}
+  for (const [moduleId, module] of Object.entries(
+    quiz.selected_modules,
+  ) as Array<[string, any]>) {
+    breakdown[moduleId] = {}
 
-      if (module.question_batches) {
-        module.question_batches.forEach((batch: QuestionBatch) => {
-          breakdown[moduleId][batch.question_type] =
-            (breakdown[moduleId][batch.question_type] || 0) + batch.count
-        })
+    if (module.question_batches) {
+      for (const batch of module.question_batches as QuestionBatch[]) {
+        breakdown[moduleId][batch.question_type] =
+          (breakdown[moduleId][batch.question_type] || 0) + batch.count
       }
-    },
-  )
+    }
+  }
 
   return breakdown
 }
@@ -342,21 +350,21 @@ export function getModuleQuestionBatchBreakdown(
     Array<{ questionType: string; count: number; difficulty: string }>
   > = {}
 
-  Object.entries(quiz.selected_modules).forEach(
-    ([moduleId, module]: [string, any]) => {
-      breakdown[moduleId] = []
+  for (const [moduleId, module] of Object.entries(
+    quiz.selected_modules,
+  ) as Array<[string, any]>) {
+    breakdown[moduleId] = []
 
-      if (module.question_batches) {
-        module.question_batches.forEach((batch: QuestionBatch) => {
-          breakdown[moduleId].push({
-            questionType: batch.question_type,
-            count: batch.count,
-            difficulty: batch.difficulty || "medium", // Default to medium for backward compatibility
-          })
+    if (module.question_batches) {
+      for (const batch of module.question_batches as QuestionBatch[]) {
+        breakdown[moduleId].push({
+          questionType: batch.question_type,
+          count: batch.count,
+          difficulty: batch.difficulty || "medium", // Default to medium for backward compatibility
         })
       }
-    },
-  )
+    }
+  }
 
   return breakdown
 }
@@ -394,6 +402,41 @@ export function validateModuleBatches(batches: QuestionBatch[]): string[] {
   })
 
   return errors
+}
+
+/**
+ * Pick the question type and difficulty for a newly added batch: the defaults
+ * if no batch in the module uses them yet, otherwise the first combination not
+ * used yet (the backend rejects duplicate type + difficulty pairs in a module).
+ */
+export function nextAvailableBatchCombination(batches: QuestionBatch[]): {
+  question_type: QuestionType
+  difficulty: QuestionDifficulty
+} {
+  const used = new Set(
+    batches.map(
+      (batch) => `${batch.question_type}_${batch.difficulty || "medium"}`,
+    ),
+  )
+  const types: QuestionType[] = [
+    QUESTION_BATCH_DEFAULTS.DEFAULT_QUESTION_TYPE,
+    ...Object.values(QUESTION_TYPES),
+  ]
+  const difficulties: QuestionDifficulty[] = [
+    QUESTION_BATCH_DEFAULTS.DEFAULT_DIFFICULTY,
+    ...Object.values(QUESTION_DIFFICULTIES),
+  ]
+  for (const question_type of types) {
+    for (const difficulty of difficulties) {
+      if (!used.has(`${question_type}_${difficulty}`)) {
+        return { question_type, difficulty }
+      }
+    }
+  }
+  return {
+    question_type: QUESTION_BATCH_DEFAULTS.DEFAULT_QUESTION_TYPE,
+    difficulty: QUESTION_BATCH_DEFAULTS.DEFAULT_DIFFICULTY,
+  }
 }
 
 /**

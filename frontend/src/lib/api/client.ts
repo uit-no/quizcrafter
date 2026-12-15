@@ -1,11 +1,23 @@
-import { OpenAPI } from "@/client"
+import axios from "axios"
+
+import { client } from "@/client/client.gen"
 import { STORAGE_KEYS } from "@/lib/constants"
+import { ApiError } from "./ApiError"
 
 export const configureApiClient = () => {
-  OpenAPI.BASE = import.meta.env.VITE_API_URL
-  OpenAPI.TOKEN = async () => {
-    return localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN) || ""
-  }
+  client.setConfig({
+    baseURL: import.meta.env.VITE_API_URL,
+    auth: () => localStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN) || "",
+  })
+
+  // Turn HTTP error responses into ApiError. Network errors (no response)
+  // are passed through unchanged.
+  client.instance.interceptors.response.use(undefined, (error) => {
+    if (axios.isAxiosError(error) && error.response) {
+      return Promise.reject(ApiError.fromAxiosError(error))
+    }
+    return Promise.reject(error)
+  })
 }
 
 export const isAuthenticated = (): boolean => {

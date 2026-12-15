@@ -1,18 +1,14 @@
 """Quiz CRUD operations tests with behavior-focused assertions."""
 
 import uuid
-from datetime import datetime, timezone
 
-import pytest
 from sqlmodel import Session
 
 from tests.conftest import create_user_in_session
 from tests.test_data import (
     DEFAULT_QUIZ_CONFIG,
-    DEFAULT_SELECTED_MODULES,
     MIXED_QUESTION_TYPES_MODULES,
     get_unique_quiz_config,
-    get_unique_user_data,
 )
 
 

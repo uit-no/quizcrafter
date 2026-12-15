@@ -75,9 +75,10 @@ export const QuestionStats = memo(function QuestionStats({
       if (!quiz.id) {
         throw new Error("Quiz ID is required")
       }
-      return await QuizService.getQuizQuestionStats({
-        quizId: quiz.id,
+      const response = await QuizService.getQuizQuestionStats({
+        path: { quiz_id: quiz.id },
       })
+      return response.data
     },
     ...questionStatsQueryConfig,
     enabled: !!quiz.id, // Only run query if quiz.id exists
@@ -100,7 +101,10 @@ export const QuestionStats = memo(function QuestionStats({
       if (!quiz.id) {
         throw new Error("Quiz ID is required")
       }
-      return await QuizService.exportQuizToCanvas({ quizId: quiz.id })
+      const response = await QuizService.exportQuizToCanvas({
+        path: { quiz_id: quiz.id },
+      })
+      return response.data
     },
     onSuccess: async () => {
       showSuccessToast(t("questions.stats.exportStarted"))

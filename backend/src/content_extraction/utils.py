@@ -9,6 +9,7 @@ from bs4 import BeautifulSoup, Comment
 
 from .constants import (
     CANVAS_UI_SELECTORS,
+    HTML_BLOCK_ELEMENTS,
     HTML_ELEMENTS_TO_REMOVE,
     MAX_CONTENT_LENGTH,
     MIN_CONTENT_LENGTH,
@@ -53,6 +54,14 @@ def clean_html_content(html_content: str) -> str:
     for selector in CANVAS_UI_SELECTORS:
         for element in soup.select(selector):
             element.decompose()
+
+    # Separate block-level elements and line breaks so their text does not
+    # run together. Inline elements (b, a, span, ...) are left untouched.
+    for element in soup.find_all(HTML_BLOCK_ELEMENTS):
+        element.insert_before("\n")
+        element.insert_after("\n")
+    for line_break in soup.find_all("br"):
+        line_break.replace_with("\n")
 
     # Get text content
     text = soup.get_text()

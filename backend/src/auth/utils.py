@@ -7,8 +7,8 @@ import functools
 import secrets
 from datetime import datetime, timedelta, timezone
 
+import jwt
 from cryptography.fernet import Fernet
-from jose import jwt
 
 from src.config import get_logger, settings
 
