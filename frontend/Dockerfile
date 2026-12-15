@@ -30,15 +30,7 @@ RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
-# Run nginx as the image's non-root "nginx" user: drop the "user" directive, move
-# the pid file to /tmp, and let that user write nginx's cache. The site config
-# listens on 8080, as a non-root user can't bind port 80 everywhere.
-RUN sed -i -e '/^user /d' -e 's#^pid .*#pid /tmp/nginx.pid;#' /etc/nginx/nginx.conf \
-    && chown -R nginx:nginx /var/cache/nginx
-
 COPY --from=build-stage /app/dist/ /usr/share/nginx/html
 
 COPY --from=build-stage /app/nginx.default.conf /etc/nginx/conf.d/default.conf
 COPY ./nginx-backend-not-found.conf /etc/nginx/extra-conf.d/backend-not-found.conf
-
-USER nginx

@@ -422,7 +422,7 @@ Expected: `true`
 
 ### Phase 6: Configure Frontend Staging Slot
 
-The frontend staging slot serves a Docker container (non-root nginx on port 8080, from ACR), identical in structure to production. Because `VITE_API_URL` is baked into the static bundle at Docker build time, the staging slot needs its own system-assigned managed identity to pull images from ACR.
+The frontend staging slot serves a Docker container (nginx:1 from ACR), identical in structure to production. Because `VITE_API_URL` is baked into the static bundle at Docker build time, the staging slot needs its own system-assigned managed identity to pull images from ACR.
 
 > **No Key Vault access needed** — the frontend container has no secrets. All configuration is baked at build time.
 
@@ -489,7 +489,7 @@ az webapp config appsettings set \
   --slot staging \
   --settings \
     DOCKER_REGISTRY_SERVER_URL="https://${ACR_LOGIN}" \
-    WEBSITES_PORT="8080" \
+    WEBSITES_PORT="80" \
     WEBSITES_ENABLE_APP_SERVICE_STORAGE="false"
 
 az webapp config appsettings set \
@@ -497,7 +497,7 @@ az webapp config appsettings set \
   --resource-group p-qzcrft \
   --settings \
     DOCKER_REGISTRY_SERVER_URL="https://${ACR_LOGIN}" \
-    WEBSITES_PORT="8080" \
+    WEBSITES_PORT="80" \
     WEBSITES_ENABLE_APP_SERVICE_STORAGE="false"
 
 # Enable managed identity for ACR pull
