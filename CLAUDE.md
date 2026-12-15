@@ -36,18 +36,20 @@ docker compose logs frontend
 
 ### Backend Development
 
+There is no local `backend/.venv`; run backend tools inside the running backend container (`backend/tests` is mounted into it in dev).
+
 ```bash
-# RUN TESTS
-cd backend && source .venv/bin/activate && bash scripts/test.sh
+# RUN TESTS (uses the separate *_test database)
+docker compose exec backend bash scripts/tests-start.sh
 
-# RUN LINTING
-cd backend && source .venv/bin/activate && bash scripts/lint.sh
+# RUN LINTING (mypy, ruff check, ruff format --check on src)
+docker compose exec backend bash scripts/lint.sh
 
-# Individual linting commands (from backend/)
-mypy src
-ruff check src
-ruff format src --check
+# A single test file
+docker compose exec backend python -m pytest tests/question/providers/test_mock_fallback.py
 ```
+
+Dependencies are managed with uv 0.8.24 (`backend/uv.lock`, dev tools in `[dependency-groups] dev`). The production image is built without dev dependencies (`INSTALL_DEV=false`); `docker-compose.override.yml` sets `INSTALL_DEV=true` for local dev. Editing `backend/pyproject.toml` while `docker compose watch` runs rebuilds the backend and can leave the `db` container stopped: run `docker compose up -d db` afterwards.
 
 All backend database migrations should be prompted to the user to be done manually.
 
@@ -60,7 +62,8 @@ cd frontend
 # Install dependencies
 npm install
 
-# Run local development server
+# Run local development server with hot reload (the Docker frontend
+# on :5173 is a production nginx build without hot reload)
 npm run dev
 
 # Build for production
@@ -72,9 +75,8 @@ npm run lint
 # Generate API client from backend OpenAPI spec
 npm run generate-client
 
-# Run end-to-end tests
-npx playwright test
-npx playwright test --ui
+# Run end-to-end tests (in Docker; host browser installs can fail on newer distros)
+docker compose run --rm playwright npx playwright test
 ```
 
 ### Cross-Service Commands
@@ -83,9 +85,11 @@ npx playwright test --ui
 # Generate frontend client from backend API (from project root)
 ./scripts/generate-client.sh
 
-# Run pre-commit hooks manually
+# Run pre-commit hooks manually (needs uv on the host)
 uv run pre-commit run --all-files
 ```
+
+The `mypy` and `ruff-check-app` pre-commit hooks expect `backend/.venv`; without it, skip them (`SKIP=mypy,ruff-check-`) and run `scripts/lint.sh` in the backend container instead.
 
 ## Architecture
 
@@ -112,7 +116,7 @@ The backend uses a **modular, domain-driven architecture** with each feature in 
 
 Each module follows a consistent structure: `models.py`, `router.py`, `service.py`, `schemas.py`, `dependencies.py`, `constants.py`, `exceptions.py`.
 
-- **Tests**: `backend/tests/` - Pytest-based test suite (51 test files)
+- **Tests**: `backend/tests/` - Pytest-based test suite (37 test files)
 
 ### Frontend (React + TypeScript + Chakra UI)
 
@@ -230,9 +234,9 @@ The application uses a **consolidated status system** with a single `status` fie
 
 ### Testing
 
-- Backend: Pytest with coverage reporting (51 test files)
+- Backend: Pytest with coverage reporting (37 test files)
 - Frontend: Playwright for end-to-end testing with API mocking
-- CI: Multi-shard Playwright testing for parallelism
+- CI: workflows exist in `.github/workflows/` but GitHub Actions is not currently enabled on this fork, so run the checks locally
 - All tests must pass before deployment
 - Pre-commit hooks enforce code quality (ruff, mypy)
 
@@ -245,14 +249,18 @@ The application integrates deeply with Canvas LMS:
 - Direct quiz/exam creation in Canvas
 - Token refresh handling for long-term access
 - **Course Filtering**: Optional environment-configurable course prefix filtering
-- Canvas mock server for local development (`mocks/`)
+- Canvas mock server for local development (`mocks/`), enabled with `USE_CANVAS_MOCK=True` (see `.env.example`)
+
+### LLM provider in local development
+
+Question generation uses Azure OpenAI when `AZURE_OPENAI_API_KEY` is set. With `ENVIRONMENT=local` and no key, it falls back to the mock provider, which returns `[MOCK]` placeholder questions; `GET /utils/llm-status` reports this and the frontend shows a development warning card. Other environments never fall back.
 
 ## Environment Setup
 
 Development uses Docker Compose with service-specific overrides. The stack includes:
 
 - Backend API (FastAPI)
-- Frontend (React dev server)
+- Frontend (production build served by nginx)
 - PostgreSQL database
 - Adminer (database admin)
 - Traefik (reverse proxy)
