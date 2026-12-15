@@ -1,12 +1,19 @@
-FROM python:3.10-slim
+FROM python:3.12-slim
 
 WORKDIR /app
 
-# Install dependencies
-RUN pip install fastapi uvicorn python-multipart
+# Install dependencies, then remove pip, which is not needed at runtime and
+# carries known advisories
+RUN pip install --no-cache-dir fastapi uvicorn python-multipart \
+    && pip uninstall --yes pip
 
 # Copy the mock server
 COPY . .
+
+# Run as a non-root user
+RUN useradd --create-home --shell /usr/sbin/nologin mockuser \
+    && chown -R mockuser:mockuser /app
+USER mockuser
 
 # Expose port
 EXPOSE 8001

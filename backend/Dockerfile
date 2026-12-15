@@ -45,6 +45,10 @@ COPY ./alembic /app/alembic
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen $([ "$INSTALL_DEV" = "true" ] || echo --no-dev)
 
+# The base image's bundled pip is never used (uv manages the venv), and it
+# carries known advisories (its own and its vendored setuptools code): remove it.
+RUN pip uninstall --yes pip
+
 # Create non-root user and transfer ownership (Azure security best practice)
 RUN useradd --create-home --shell /bin/bash appuser \
     && chown -R appuser:appuser /app
