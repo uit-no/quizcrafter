@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from src.config import get_logger, settings
 
@@ -52,10 +52,7 @@ class QuestionGenerationConfig(BaseModel):
     log_llm_requests: bool = Field(default=False)
     enable_metrics_collection: bool = Field(default=True)
 
-    class Config:
-        """Pydantic configuration."""
-
-        extra = "forbid"
+    model_config = ConfigDict(extra="forbid")
 
     @field_validator("provider_configs")
     def validate_provider_configs(

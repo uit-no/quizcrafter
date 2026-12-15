@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .types import QuestionDifficulty, QuestionType, RejectionReason
 
@@ -18,8 +18,7 @@ class QuestionCreateRequest(BaseModel):
     difficulty: QuestionDifficulty | None = None
     tags: list[str] | None = None
 
-    class Config:
-        use_enum_values = True
+    model_config = ConfigDict(use_enum_values=True)
 
 
 class QuestionUpdateRequest(BaseModel):
@@ -31,8 +30,7 @@ class QuestionUpdateRequest(BaseModel):
     difficulty: QuestionDifficulty | None = None
     tags: list[str] | None = None
 
-    class Config:
-        use_enum_values = True
+    model_config = ConfigDict(use_enum_values=True)
 
 
 class QuestionResponse(BaseModel):
@@ -53,8 +51,7 @@ class QuestionResponse(BaseModel):
     rejection_reason: str | None = None
     rejection_feedback: str | None = None
 
-    class Config:
-        use_enum_values = True
+    model_config = ConfigDict(use_enum_values=True)
 
 
 class BulkApproveRequest(BaseModel):

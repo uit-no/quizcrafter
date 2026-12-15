@@ -6,7 +6,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.config import get_logger
 
@@ -30,6 +30,9 @@ class LLMProvider(str, Enum):
 
 class LLMModel(BaseModel):
     """Model information for an LLM."""
+
+    # model_id is a field, not pydantic's model_ namespace.
+    model_config = ConfigDict(protected_namespaces=())
 
     provider: LLMProvider
     model_id: str
@@ -58,10 +61,7 @@ class LLMConfiguration(BaseModel):
     # Provider-specific settings
     provider_settings: dict[str, Any] = Field(default_factory=dict)
 
-    class Config:
-        """Pydantic configuration."""
-
-        extra = "forbid"
+    model_config = ConfigDict(extra="forbid")
 
 
 class LLMMessage(BaseModel):

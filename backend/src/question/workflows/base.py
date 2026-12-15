@@ -5,7 +5,7 @@ from typing import Any, TypedDict
 from uuid import UUID
 
 from langgraph.graph import StateGraph
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from src.config import get_logger
 
@@ -76,10 +76,7 @@ class WorkflowConfiguration(BaseModel):
     # Question type specific settings
     type_specific_settings: dict[str, Any] = Field(default_factory=dict)
 
-    class Config:
-        """Pydantic configuration."""
-
-        extra = "forbid"
+    model_config = ConfigDict(extra="forbid")
 
 
 class BaseQuestionWorkflow(ABC):

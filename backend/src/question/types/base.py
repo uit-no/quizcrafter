@@ -6,7 +6,7 @@ from datetime import datetime
 from enum import Enum
 from typing import TYPE_CHECKING, Any, TypeVar
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy import Column, DateTime, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlmodel import Field, Relationship, SQLModel
@@ -75,10 +75,7 @@ class BaseQuestionData(BaseModel):
     question_text: str = Field(min_length=1, max_length=2000)
     explanation: str | None = Field(default=None, max_length=1000)
 
-    class Config:
-        """Pydantic configuration."""
-
-        extra = "forbid"
+    model_config = ConfigDict(extra="forbid")
 
 
 class BaseQuestionType(ABC):
@@ -251,10 +248,7 @@ class GenerationParameters(BaseModel):
         default=None, description="Tone of voice for question generation"
     )
 
-    class Config:
-        """Pydantic configuration."""
-
-        extra = "forbid"
+    model_config = ConfigDict(extra="forbid")
 
 
 class GenerationResult(BaseModel):
