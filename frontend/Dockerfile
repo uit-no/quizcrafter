@@ -25,6 +25,11 @@ RUN API_ORIGIN=$(node scripts/csp-api-origin.mjs) \
 # Stage 1, based on Nginx, to have only the compiled app, ready for production with Nginx
 FROM nginx:1
 
+# Install Debian security updates the base image doesn't have yet
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 # Run nginx as the image's non-root "nginx" user: drop the "user" directive, move
 # the pid file to /tmp, and let that user write nginx's cache. The site config
 # listens on 8080, as a non-root user can't bind port 80 everywhere.

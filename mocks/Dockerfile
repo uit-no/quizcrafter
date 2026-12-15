@@ -1,5 +1,10 @@
 FROM python:3.12-slim
 
+# Install Debian security updates the base image doesn't have yet
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 # Install dependencies, then remove pip, which is not needed at runtime and
