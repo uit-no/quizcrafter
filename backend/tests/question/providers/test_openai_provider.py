@@ -6,8 +6,7 @@ import pytest
 from langchain_core.messages import AIMessage
 
 from src.question.providers.base import DEFAULT_OPENAI_MODEL, DEFAULT_TEMPERATURE
-from tests.common_mocks import mock_openai_api, mock_time
-from tests.test_data import DEFAULT_OPENAI_RESPONSE, NORWEGIAN_OPENAI_RESPONSE
+from tests.test_data import DEFAULT_OPENAI_RESPONSE
 
 # Dummy Azure settings so tests don't depend on AZURE_OPENAI_* in the environment.
 # The Azure client is always mocked, so these are never contacted.

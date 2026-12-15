@@ -6,8 +6,6 @@ from unittest.mock import AsyncMock, patch
 import pytest
 
 from tests.test_data import (
-    DEFAULT_EXTRACTED_CONTENT,
-    DEFAULT_PAGE_CONTENT,
     get_sample_module_content,
 )
 

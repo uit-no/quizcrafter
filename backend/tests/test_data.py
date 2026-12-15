@@ -6,7 +6,7 @@ to eliminate hardcoded values and ensure consistency.
 
 import uuid
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List
+from typing import Any
 
 # User Test Data
 DEFAULT_USER_DATA = {
@@ -454,7 +454,7 @@ TEST_FILE_SIZE_LIMIT = 10 * 1024 * 1024  # 10MB
 
 
 # Helper Functions
-def get_unique_user_data(canvas_id: int = None) -> Dict[str, Any]:
+def get_unique_user_data(canvas_id: int = None) -> dict[str, Any]:
     """Generate unique user data for tests that need isolation."""
     if canvas_id is None:
         canvas_id = 10000 + abs(hash(str(uuid.uuid4())) % 90000)
@@ -468,7 +468,7 @@ def get_unique_user_data(canvas_id: int = None) -> Dict[str, Any]:
     }
 
 
-def get_unique_course_data(course_id: int = None) -> Dict[str, Any]:
+def get_unique_course_data(course_id: int = None) -> dict[str, Any]:
     """Generate unique course data for tests that need isolation."""
     if course_id is None:
         course_id = 1000 + abs(hash(str(uuid.uuid4())) % 9000)
@@ -481,7 +481,7 @@ def get_unique_course_data(course_id: int = None) -> Dict[str, Any]:
     }
 
 
-def get_unique_quiz_config(course_id: int = None, title: str = None) -> Dict[str, Any]:
+def get_unique_quiz_config(course_id: int = None, title: str = None) -> dict[str, Any]:
     """Generate unique quiz config for tests that need isolation."""
     if course_id is None:
         course_id = 2000 + abs(hash(str(uuid.uuid4())) % 8000)

@@ -2,7 +2,7 @@
 
 import uuid
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List
+from typing import Any
 
 import factory
 from factory import Factory, Faker, LazyAttribute, Sequence, SubFactory
@@ -16,9 +16,6 @@ from tests.test_data import (
     DEFAULT_CANVAS_COURSE,
     DEFAULT_CANVAS_MODULES,
     DEFAULT_EXTRACTED_CONTENT,
-    DEFAULT_FILE_INFO,
-    DEFAULT_FILL_IN_BLANK_DATA,
-    DEFAULT_MCQ_DATA,
     DEFAULT_OPENAI_RESPONSE,
     DEFAULT_QUIZ_CONFIG,
     DEFAULT_USER_DATA,
@@ -263,7 +260,7 @@ def create_quiz_with_questions(
     return quiz, questions
 
 
-def create_canvas_integration_data() -> Dict[str, Any]:
+def create_canvas_integration_data() -> dict[str, Any]:
     """Create realistic Canvas integration test data."""
     return {
         "course": CanvasCourseDataFactory(),
@@ -313,7 +310,7 @@ class CanvasQuizItemsResponseFactory(Factory):
         model = dict
 
     @classmethod
-    def create_batch(cls, size: int = 3, **kwargs) -> List[Dict[str, Any]]:
+    def create_batch(cls, size: int = 3, **kwargs) -> list[dict[str, Any]]:
         """Create a batch of quiz item responses."""
         return [
             {
@@ -328,7 +325,7 @@ class CanvasQuizItemsResponseFactory(Factory):
     @classmethod
     def create_with_failures(
         cls, success_count: int = 2, failure_count: int = 1
-    ) -> List[Dict[str, Any]]:
+    ) -> list[dict[str, Any]]:
         """Create quiz item responses with some failures."""
         successful = cls.create_batch(success_count)
         failed = [
@@ -378,8 +375,8 @@ class ContentExtractionResultFactory(Factory):
 
     @classmethod
     def create_for_modules(
-        cls, module_ids: List[str], **kwargs
-    ) -> Dict[str, List[Dict[str, Any]]]:
+        cls, module_ids: list[str], **kwargs
+    ) -> dict[str, list[dict[str, Any]]]:
         """Create extraction results for specific module IDs."""
         result = {}
         for i, module_id in enumerate(module_ids):
@@ -393,7 +390,7 @@ class ContentExtractionResultFactory(Factory):
         return result
 
     @classmethod
-    def create_mixed_canvas_manual(cls) -> Dict[str, List[Dict[str, Any]]]:
+    def create_mixed_canvas_manual(cls) -> dict[str, list[dict[str, Any]]]:
         """Create extraction results with both Canvas and manual content."""
         return {
             "101": [
@@ -421,8 +418,8 @@ class QuestionGenerationResultFactory(Factory):
 
     @classmethod
     def create_for_modules(
-        cls, module_ids: List[str], questions_per_module: int = 2
-    ) -> tuple[Dict[str, List[str]], Dict[str, List[str]]]:
+        cls, module_ids: list[str], questions_per_module: int = 2
+    ) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
         """Create generation results for specific module IDs."""
         questions = {}
         successful_batches = []
@@ -443,8 +440,8 @@ class QuestionGenerationResultFactory(Factory):
 
     @classmethod
     def create_with_failures(
-        cls, successful_modules: List[str], failed_modules: List[str]
-    ) -> tuple[Dict[str, List[str]], Dict[str, List[str]]]:
+        cls, successful_modules: list[str], failed_modules: list[str]
+    ) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
         """Create generation results with some failures."""
         questions = {}
         successful_batches = []
@@ -472,7 +469,7 @@ class WorkflowStateFactory(Factory):
         model = dict
 
     @classmethod
-    def create_complete_success_scenario(cls) -> Dict[str, Any]:
+    def create_complete_success_scenario(cls) -> dict[str, Any]:
         """Create a complete successful workflow scenario."""
         return {
             "user_data": DEFAULT_USER_DATA.copy(),
@@ -488,7 +485,7 @@ class WorkflowStateFactory(Factory):
         }
 
     @classmethod
-    def create_extraction_failure_scenario(cls) -> Dict[str, Any]:
+    def create_extraction_failure_scenario(cls) -> dict[str, Any]:
         """Create a workflow scenario where content extraction fails."""
         return {
             "user_data": DEFAULT_USER_DATA.copy(),
@@ -499,7 +496,7 @@ class WorkflowStateFactory(Factory):
         }
 
     @classmethod
-    def create_manual_content_scenario(cls) -> Dict[str, Any]:
+    def create_manual_content_scenario(cls) -> dict[str, Any]:
         """Create a workflow scenario with manual content."""
         manual_module = ManualModuleDataFactory()
         return {
@@ -535,22 +532,22 @@ class WorkflowStateFactory(Factory):
 # Enhanced utility functions with centralized data
 
 
-def create_standardized_user_data(**overrides) -> Dict[str, Any]:
+def create_standardized_user_data(**overrides) -> dict[str, Any]:
     """Create user data with standard defaults and optional overrides."""
     return {**DEFAULT_USER_DATA, **overrides}
 
 
-def create_standardized_quiz_config(**overrides) -> Dict[str, Any]:
+def create_standardized_quiz_config(**overrides) -> dict[str, Any]:
     """Create quiz config with standard defaults and optional overrides."""
     return {**DEFAULT_QUIZ_CONFIG, **overrides}
 
 
 def create_complete_test_scenario(
-    user_overrides: Dict[str, Any] = None,
-    quiz_overrides: Dict[str, Any] = None,
+    user_overrides: dict[str, Any] = None,
+    quiz_overrides: dict[str, Any] = None,
     with_questions: bool = True,
     with_extraction: bool = True,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Create a complete test scenario with all necessary data."""
     scenario = {
         "user": create_standardized_user_data(**(user_overrides or {})),

@@ -164,7 +164,6 @@ async def test_bulk_delete_questions_success(async_session):
 
     # Create a quiz with multiple questions
     quiz = await create_quiz_in_async_session(async_session, question_count=5)
-    initial_count = quiz.question_count
 
     questions = []
     for i in range(3):
@@ -205,7 +204,7 @@ async def test_bulk_delete_questions_with_rejection_reason(async_session):
 
     quiz = await create_quiz_in_async_session(async_session)
     questions = []
-    for i in range(2):
+    for _i in range(2):
         question = await create_question_in_async_session(async_session, quiz=quiz)
         questions.append(question)
 
@@ -368,7 +367,7 @@ async def test_bulk_delete_decrements_quiz_question_count(async_session):
 
     # Create some questions
     questions = []
-    for i in range(3):
+    for _i in range(3):
         question = await create_question_in_async_session(async_session, quiz=quiz)
         questions.append(question)
 
@@ -404,7 +403,7 @@ async def test_bulk_delete_question_count_not_negative(async_session):
 
     # Create 3 questions
     questions = []
-    for i in range(3):
+    for _i in range(3):
         question = await create_question_in_async_session(async_session, quiz=quiz)
         questions.append(question)
 

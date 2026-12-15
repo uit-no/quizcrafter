@@ -822,7 +822,6 @@ async def test_prepare_questions_for_export_no_approved_questions():
 @pytest.mark.asyncio
 async def test_update_question_canvas_ids_success(async_session):
     """Test successful Canvas ID updates."""
-    from src.question.models import Question, QuestionType
     from src.question.service import update_question_canvas_ids
 
     question_id_1 = uuid.uuid4()
@@ -856,7 +855,7 @@ async def test_update_question_canvas_ids_success(async_session):
 @pytest.mark.asyncio
 async def test_update_question_canvas_ids_with_failures(async_session):
     """Test Canvas ID updates with some failures."""
-    from src.question.models import Question, QuestionType
+    from src.question.models import Question
     from src.question.service import update_question_canvas_ids
 
     question_id_1 = uuid.uuid4()
@@ -887,7 +886,6 @@ async def test_update_question_canvas_ids_with_failures(async_session):
 @pytest.mark.asyncio
 async def test_update_question_canvas_ids_question_not_found(async_session):
     """Test Canvas ID update when question not found."""
-    from src.question.models import Question
     from src.question.service import update_question_canvas_ids
 
     question_data_list = [{"id": uuid.uuid4()}]
@@ -905,7 +903,7 @@ async def test_update_question_canvas_ids_question_not_found(async_session):
 @pytest.mark.asyncio
 async def test_question_lifecycle_save_to_export(async_session):
     """Test complete question lifecycle from save to export."""
-    from src.question.models import Question, QuestionType
+    from src.question.models import QuestionType
     from src.question.service import (
         approve_question,
         prepare_questions_for_export,
@@ -951,7 +949,7 @@ async def test_question_lifecycle_save_to_export(async_session):
     # Get the question from the database for approval
     from src.question.service import get_question_by_id
 
-    question = await get_question_by_id(async_session, question_id)
+    await get_question_by_id(async_session, question_id)
 
     # 3. Approve question
     approved_question = await approve_question(async_session, question_id)

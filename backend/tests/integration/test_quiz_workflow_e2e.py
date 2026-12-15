@@ -1,20 +1,12 @@
 """End-to-end integration tests for complete quiz workflows."""
 
-import uuid
 from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 from sqlmodel import Session
 
-from tests.common_mocks import (
-    mock_content_extraction,
-    mock_database_operations,
-    mock_openai_api,
-)
 from tests.conftest import create_user_in_session
 from tests.test_data import (
-    DEFAULT_EXTRACTED_CONTENT,
-    DEFAULT_SELECTED_MODULES,
     SAMPLE_QUESTIONS_BATCH,
     get_unique_course_data,
     get_unique_quiz_config,

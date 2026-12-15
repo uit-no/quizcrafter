@@ -5,11 +5,8 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from tests.common_mocks import mock_openai_api
 from tests.test_data import (
     DEFAULT_MCQ_DATA,
-    DEFAULT_QUIZ_CONFIG,
-    SAMPLE_QUESTIONS_BATCH,
     get_sample_module_content,
 )
 

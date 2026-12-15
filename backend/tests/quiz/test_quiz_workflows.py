@@ -2,10 +2,9 @@
 
 import uuid
 from datetime import datetime, timezone
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import Mock
 
 import pytest
-from sqlalchemy.ext.asyncio import AsyncSession
 from sqlmodel import Session
 
 from tests.conftest import create_user_in_session

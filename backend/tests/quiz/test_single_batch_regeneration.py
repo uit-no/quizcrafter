@@ -358,7 +358,6 @@ def create_test_quiz_with_content(
     session: Session, owner_id: uuid.UUID, title: str = "Test Quiz"
 ):
     """Create a test quiz with extracted content for service tests."""
-    from src.question.types import QuestionDifficulty, QuestionType
     from src.quiz.models import Quiz
     from src.quiz.schemas import QuizStatus
 
