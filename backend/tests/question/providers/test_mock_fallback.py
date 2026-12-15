@@ -1,6 +1,7 @@
 """Tests for the local-development mock LLM fallback and /utils/llm-status."""
 
 import json
+import uuid
 
 import pytest
 from fastapi.testclient import TestClient
@@ -118,3 +119,44 @@ async def test_mock_batch_output_passes_validation(
     question_type_impl = get_question_type_registry().get_question_type(question_type)
     for question in questions:
         question_type_impl.validate_data(question)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("resolved", [LLMProvider.MOCK, LLMProvider.OPENAI])
+async def test_batch_regeneration_uses_resolved_provider(monkeypatch, resolved):
+    """Single-batch regeneration picks its provider the same way as generation."""
+    from unittest.mock import AsyncMock, MagicMock
+
+    from src.question.types import QuestionDifficulty
+    from src.quiz.orchestrator.question_generation import (
+        orchestrate_single_batch_regeneration,
+    )
+
+    class StopAfterProvider(Exception):
+        pass
+
+    registry = get_llm_provider_registry()
+    get_provider = MagicMock(return_value=MagicMock())
+    monkeypatch.setattr(registry, "resolve_generation_provider", lambda: resolved)
+    monkeypatch.setattr(registry, "get_provider", get_provider)
+    workflow = MagicMock()
+    workflow.return_value.process_module = AsyncMock(side_effect=StopAfterProvider)
+    monkeypatch.setattr(
+        "src.question.workflows.module_batch_workflow.ModuleBatchWorkflow", workflow
+    )
+
+    with pytest.raises(StopAfterProvider):
+        await orchestrate_single_batch_regeneration(
+            quiz_id=uuid.uuid4(),
+            module_id="m1",
+            module_name="Module",
+            module_content=MODULE_CONTENT,
+            question_type=QuestionType.MULTIPLE_CHOICE,
+            count=2,
+            difficulty=QuestionDifficulty.MEDIUM,
+            llm_model="mock-model",
+            llm_temperature=0.7,
+            language=QuizLanguage.ENGLISH,
+        )
+
+    get_provider.assert_called_once_with(resolved)
