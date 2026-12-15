@@ -41,13 +41,14 @@ def get_current_user(
         User: The authenticated user object
 
     **Raises:**
-        HTTPException(401): Invalid token or user not found
-        HTTPException(403): Token validation failed
+        HTTPException(401): Invalid, expired or revoked token, or user not found
+            (401 makes the frontend clear the token and send the user to login)
 
     **Security:**
     - Validates JWT signature using secret key
     - Checks token expiration
     - Verifies user still exists in database
+    - Rejects tokens revoked by logout (``ver`` claim vs ``User.token_version``)
     - Ensures bearer token format
 
     **Usage:**
@@ -64,15 +65,17 @@ def get_current_user(
     except (jwt.InvalidTokenError, ValidationError):
         logger.warning("invalid_jwt_token", error="Token validation failed")
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Could not validate credentials",
+            headers={"WWW-Authenticate": "Bearer"},
         )
 
     if not token_data.sub:
         logger.warning("jwt_missing_subject", error="Token has no subject")
         raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Could not validate credentials",
+            headers={"WWW-Authenticate": "Bearer"},
         )
 
     # Get user from database
@@ -82,8 +85,17 @@ def get_current_user(
     if not user:
         logger.warning("user_not_found", user_id=token_data.sub)
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="User not found",
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Could not validate credentials",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    if token_data.ver != (user.token_version or 0):
+        logger.warning("revoked_jwt_token", user_id=token_data.sub)
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Could not validate credentials",
+            headers={"WWW-Authenticate": "Bearer"},
         )
 
     return user

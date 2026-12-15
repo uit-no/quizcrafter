@@ -28,7 +28,8 @@ export class AuthService {
      * and redirects the user to Canvas for authentication.
      *
      * **Flow:**
-     * 1. Generates a secure random state parameter for CSRF protection
+     * 1. Generates a secure random state parameter for CSRF protection and stores
+     * it in a short-lived HttpOnly cookie, checked again in the callback
      * 2. Validates the Canvas base URL configuration
      * 3. Constructs OAuth2 authorization URL with required parameters
      * 4. Redirects user to Canvas login page
@@ -65,7 +66,7 @@ export class AuthService {
      *
      * **Query Parameters:**
      * code (str): Authorization code from Canvas OAuth2 flow
-     * state (str): State parameter for CSRF protection (currently not validated)
+     * state (str): State parameter for CSRF protection, must match the state cookie
      *
      * **Flow:**
      * 1. Extracts authorization code from callback URL
@@ -84,7 +85,7 @@ export class AuthService {
      *
      * **Example:**
      * GET /auth/callback/canvas?code=abc123&state=xyz789
-     * -> Redirects to: http://localhost:5173/login/success?token=jwt_token
+     * -> Redirects to: http://localhost:5173/login/success#token=jwt_token
      *
      * **Error Handling:**
      * On any error, redirects to frontend login page with error message
