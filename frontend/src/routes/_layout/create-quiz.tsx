@@ -25,6 +25,7 @@ import { ModuleSelectionStep } from "@/components/QuizCreation/ModuleSelectionSt
 import { QuizSettingsStep } from "@/components/QuizCreation/QuizSettingsStep"
 import { useCustomToast, useErrorHandler } from "@/hooks/common"
 import { QUIZ_LANGUAGES, QUIZ_TONES } from "@/lib/constants"
+import { validateModuleBatches } from "@/lib/utils"
 
 export const Route = createFileRoute("/_layout/create-quiz")({
   component: CreateQuiz,
@@ -303,10 +304,9 @@ function CreateQuiz() {
             // Each module must have at least one batch
             if (batches.length === 0) return false
 
-            // All batches must have valid counts
-            return batches.every(
-              (batch) => batch.count >= 1 && batch.count <= 20,
-            )
+            // Same rules the backend enforces: batch limit, valid counts and
+            // no duplicate question type + difficulty combinations
+            return validateModuleBatches(batches).length === 0
           },
         )
 

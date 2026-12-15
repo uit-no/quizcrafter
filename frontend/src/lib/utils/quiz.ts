@@ -1,5 +1,13 @@
-import type { QuestionBatch, Quiz } from "@/client/types.gen"
+import type {
+  QuestionBatch,
+  QuestionDifficulty,
+  QuestionType,
+  Quiz,
+} from "@/client/types.gen"
 import {
+  QUESTION_BATCH_DEFAULTS,
+  QUESTION_DIFFICULTIES,
+  QUESTION_TYPES,
   QUESTION_TYPE_LABELS,
   QUIZ_STATUS,
   VALIDATION_RULES,
@@ -394,6 +402,41 @@ export function validateModuleBatches(batches: QuestionBatch[]): string[] {
   })
 
   return errors
+}
+
+/**
+ * Pick the question type and difficulty for a newly added batch: the defaults
+ * if no batch in the module uses them yet, otherwise the first combination not
+ * used yet (the backend rejects duplicate type + difficulty pairs in a module).
+ */
+export function nextAvailableBatchCombination(batches: QuestionBatch[]): {
+  question_type: QuestionType
+  difficulty: QuestionDifficulty
+} {
+  const used = new Set(
+    batches.map(
+      (batch) => `${batch.question_type}_${batch.difficulty || "medium"}`,
+    ),
+  )
+  const types: QuestionType[] = [
+    QUESTION_BATCH_DEFAULTS.DEFAULT_QUESTION_TYPE,
+    ...Object.values(QUESTION_TYPES),
+  ]
+  const difficulties: QuestionDifficulty[] = [
+    QUESTION_BATCH_DEFAULTS.DEFAULT_DIFFICULTY,
+    ...Object.values(QUESTION_DIFFICULTIES),
+  ]
+  for (const question_type of types) {
+    for (const difficulty of difficulties) {
+      if (!used.has(`${question_type}_${difficulty}`)) {
+        return { question_type, difficulty }
+      }
+    }
+  }
+  return {
+    question_type: QUESTION_BATCH_DEFAULTS.DEFAULT_QUESTION_TYPE,
+    difficulty: QUESTION_BATCH_DEFAULTS.DEFAULT_DIFFICULTY,
+  }
 }
 
 /**
